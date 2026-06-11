@@ -1,0 +1,531 @@
+// ── Header ─────────────────────────────────────────────
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--text-secondary);
+  text-decoration: none;
+  font-size: 0.82rem;
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: 0.75rem;
+  transition: color 0.2s, gap 0.2s;
+
+  &::before {
+    content: '←';
+    display: inline-block;
+    transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  &:hover {
+    color: var(--cyan);
+    gap: 0.6rem;
+    &::before { transform: translateX(-4px); }
+  }
+}
+
+.detail-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+  gap: 1rem;
+
+  h1 {
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+  }
+}
+
+.header-meta {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.game-tag {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.status-badge {
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 12px;
+  text-transform: uppercase;
+
+  &.badge-upcoming  { background: var(--blue-glow);  color: var(--blue); }
+  &.badge-ongoing   { background: rgba(46,125,50,0.2);   color: var(--green); }
+  &.badge-completed { background: rgba(66,66,66,0.3);    color: var(--text-secondary); }
+  &.badge-cancelled { background: rgba(183,28,28,0.2);   color: var(--coral); }
+}
+
+.format-tag {
+  font-size: 0.8rem;
+  background: var(--purple-glow);
+  color: var(--purple);
+  padding: 3px 10px;
+  border-radius: 6px;
+  font-weight: 600;
+}
+
+// ── Stats Bar ──────────────────────────────────────────
+.stats-bar {
+  display: flex;
+  gap: 1px;
+  background: var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 2rem;
+  border: 1px solid var(--border);
+}
+
+.stat-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 1.25rem;
+  background: var(--dark-3);
+  transition: background 0.2s;
+  animation: statFadeUp 0.4s ease both;
+
+  @for $i from 1 through 5 {
+    &:nth-child(#{$i}) { animation-delay: #{($i - 1) * 60}ms; }
+  }
+
+  &:hover { background: var(--dark-4); }
+
+  .stat-value {
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  .stat-label {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-top: 0.25rem;
+  }
+}
+
+// ── Tabs ───────────────────────────────────────────────
+.tabs-nav {
+  display: flex;
+  gap: 0;
+  margin-bottom: 2rem;
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+
+.tab-btn {
+  padding: 0.875rem 1.25rem;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-display);
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  position: relative;
+
+  &:hover { color: var(--text-primary); }
+
+  &.active {
+    color: var(--cyan);
+    border-bottom-color: var(--cyan);
+  }
+}
+
+.tab-count {
+  background: var(--dark-4);
+  color: var(--text-secondary);
+  font-size: 0.65rem;
+  padding: 1px 6px;
+  border-radius: 10px;
+  font-family: var(--font-body);
+}
+
+// ── Overview ───────────────────────────────────────────
+.info-card {
+  background: var(--dark-3);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.5rem;
+  max-width: 700px;
+
+  h3 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+    color: var(--purple);
+  }
+
+  .description {
+    color: var(--text-secondary);
+    margin-bottom: 1.5rem;
+    line-height: 1.6;
+  }
+}
+
+.info-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--border);
+
+  &:last-child { border-bottom: none; }
+
+  .info-label {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+  }
+
+  .info-value {
+    font-weight: 600;
+    color: #fff;
+  }
+}
+
+// ── Teams ──────────────────────────────────────────────
+.teams-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1.25rem;
+}
+
+.team-card {
+  background:
+    linear-gradient(var(--dark-3), var(--dark-3)) padding-box,
+    linear-gradient(var(--border), var(--border)) border-box;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+
+  &:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4), 0 0 20px var(--purple-glow);
+    background:
+      linear-gradient(var(--dark-3), var(--dark-3)) padding-box,
+      conic-gradient(
+        from var(--border-angle),
+        var(--cyan)   0%,
+        var(--purple) 33%,
+        var(--gold)   66%,
+        var(--cyan)   100%
+      ) border-box;
+    animation: card-border-rotate 4s linear infinite;
+  }
+}
+
+.team-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.team-name-row {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+
+  .team-name {
+    font-weight: 700;
+    font-size: 1rem;
+  }
+
+  .team-tag {
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+  }
+}
+
+.team-status-badge {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 10px;
+  text-transform: uppercase;
+
+  &.ready      { background: rgba(46,125,50,0.2);   color: var(--green); }
+  &.forming    { background: var(--blue-glow);  color: var(--blue); }
+  &.winner     { background: rgba(255,196,0,0.2);   color: var(--gold); }
+  &.eliminated { background: rgba(183,28,28,0.2);   color: var(--coral); }
+}
+
+.team-captain {
+  font-size: 0.85rem;
+  color: var(--gold);
+}
+
+.member-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.3rem 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.85rem;
+
+  .member-nickname { flex: 1; }
+
+  .member-status {
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 1px 6px;
+    border-radius: 8px;
+
+    &.accepted { background: rgba(46,125,50,0.2); color: var(--green); }
+    &.pending  { background: rgba(255,152,0,0.2); color: #ffb74d; }
+  }
+}
+
+.team-footer {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  text-align: right;
+}
+
+// ── Matches ────────────────────────────────────────────
+.round-header {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--cyan);
+  margin: 2rem 0 1rem;
+  padding: 0.4rem 1rem;
+  background: var(--cyan-glow);
+  border: 1px solid var(--cyan-border);
+  border-radius: 4px;
+}
+
+.matches-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.match-card {
+  background: var(--dark-3);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.25rem;
+  transition: border-color 0.2s;
+
+  &.match-completed { border-left: 3px solid var(--green); }
+  &.match-scheduled { border-left: 3px solid var(--blue); }
+  &.match-ongoing   { border-left: 3px solid var(--gold); }
+  &.match-cancelled { border-left: 3px solid var(--coral); }
+}
+
+.match-teams {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.match-team {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+
+  &.right { text-align: right; }
+
+  &.winner .team-label {
+    color: var(--gold);
+    font-weight: 700;
+  }
+
+  .team-label {
+    font-weight: 600;
+    font-size: 1rem;
+  }
+
+  .team-tag-small {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+  }
+}
+
+.match-score {
+  text-align: center;
+  min-width: 90px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+
+  // Completed: show big score
+  span:first-child:not(.vs-label) {
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: var(--text-primary);
+    letter-spacing: 0.05em;
+  }
+
+  .vs-label {
+    font-family: var(--font-display);
+    font-size: 0.65rem;
+    font-weight: 900;
+    letter-spacing: 0.2em;
+    color: var(--black);
+    background: var(--text-secondary);
+    padding: 3px 10px;
+    border-radius: 3px;
+    display: inline-block;
+  }
+}
+
+// Scheduled match: glowing VS
+.match-card.match-scheduled .vs-label {
+  background: linear-gradient(135deg, var(--cyan), var(--purple));
+  color: var(--black);
+  box-shadow: 0 0 12px var(--cyan-glow);
+  animation: vsPulse 2.5s ease-in-out infinite;
+}
+
+@keyframes vsPulse {
+  0%, 100% { box-shadow: 0 0 8px var(--cyan-glow); }
+  50%       { box-shadow: 0 0 20px var(--cyan-glow), 0 0 4px var(--purple-glow); }
+}
+
+// Winner team name glows gold
+.match-team.winner .team-label {
+  color: var(--gold);
+  font-weight: 800;
+  text-shadow: 0 0 12px var(--gold-glow);
+}
+
+.match-winner {
+  margin-top: 0.75rem;
+  font-size: 0.85rem;
+  color: var(--gold);
+  font-weight: 600;
+}
+
+// ── Result Form ────────────────────────────────────────
+.result-form {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+}
+
+.result-inputs {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.score-input {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  flex: 1;
+
+  label {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+  }
+}
+
+.score-field {
+  width: 80px !important;
+  text-align: center;
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+.vs-divider {
+  font-weight: 700;
+  color: var(--text-secondary);
+  padding-top: 1.25rem;
+}
+
+.tiebreaker {
+  margin-top: 0.75rem;
+
+  label {
+    font-size: 0.8rem;
+    color: #ffb74d;
+    margin-bottom: 0.4rem;
+    display: block;
+  }
+}
+
+// ── Rankings ───────────────────────────────────────────
+.rankings-table { overflow-x: auto; }
+
+.winner-row   { background: rgba(255,196,0,0.05) !important; }
+.eliminated-row { opacity: 0.6; }
+
+.members-cell {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.member-chip {
+  font-size: 0.75rem;
+  background: var(--border);
+  color: var(--text-secondary);
+  padding: 2px 8px;
+  border-radius: 10px;
+}
+
+.status-chip {
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 10px;
+
+  &.winner     { background: rgba(255,196,0,0.2);   color: var(--gold); }
+  &.eliminated { background: rgba(183,28,28,0.2);   color: var(--coral); }
+}
+
+.text-accent { color: var(--gold) !important; }
+
+@keyframes statFadeUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+// ── Empty State ────────────────────────────────────────
+.empty-state {
+  text-align: center;
+  padding: 3rem;
+  color: var(--text-secondary);
+}
+
+// ── Loading ────────────────────────────────────────────
+.loading-state {
+  text-align: center;
+  padding: 4rem;
+  color: var(--text-secondary);
+  p { margin-top: 1rem; }
+}

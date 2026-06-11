@@ -1,0 +1,181 @@
+<nav class="navbar">
+  <div class="navbar-inner">
+
+    <!-- Brand — goes to dashboard if logged in, tournaments if not -->
+    <a class="brand"
+       [routerLink]="authService.isLoggedIn()
+         ? (authService.isAdmin() ? '/admin/dashboard' : '/player/dashboard')
+         : '/tournaments'">
+      <span class="brand-icon">
+        <span class="material-icons-round">bolt</span>
+      </span>
+      <span class="brand-text">TournamentHub</span>
+    </a>
+
+    <!-- Desktop nav links -->
+    <div class="nav-links">
+      <a class="nav-link" routerLink="/tournaments" routerLinkActive="active">
+        <span class="material-icons-round nav-icon">emoji_events</span>
+        Tournaments
+      </a>
+
+      <ng-container *ngIf="authService.isAdmin()">
+        <a class="nav-link" routerLink="/admin/games" routerLinkActive="active">
+          <span class="material-icons-round nav-icon">sports_esports</span>
+          Games
+        </a>
+        <a class="nav-link" routerLink="/admin/players" routerLinkActive="active">
+          <span class="material-icons-round nav-icon">group</span>
+          Players
+        </a>
+      </ng-container>
+    </div>
+
+    <div class="nav-spacer"></div>
+
+    <!-- Notification bell (players only) -->
+    <app-notification-bell *ngIf="authService.isLoggedIn()" />
+
+    <!-- Desktop right side -->
+    <div class="nav-right">
+
+      <ng-container *ngIf="!authService.isLoggedIn()">
+        <a class="btn btn-primary btn-sm" routerLink="/auth/login">
+          Sign In
+          <span class="material-icons-round" style="font-size:16px;margin-left:4px">arrow_forward</span>
+        </a>
+      </ng-container>
+
+      <ng-container *ngIf="authService.isLoggedIn()">
+        <div class="user-menu">
+          <div class="user-trigger" (click)="toggleDropdown($event)">
+            <div class="user-avatar-btn">
+              <span class="material-icons-round person-icon">person</span>
+              <div class="online-dot"></div>
+            </div>
+            <div class="user-info">
+              <span class="user-name">{{ currentUser?.username }}</span>
+              <span class="user-role" [class.role-admin]="authService.isAdmin()">
+                {{ authService.isAdmin() ? 'Administrator' : 'Player' }}
+              </span>
+            </div>
+            <span class="material-icons-round chevron" [class.open]="dropdownOpen">
+              expand_more
+            </span>
+          </div>
+
+          <div class="dropdown-overlay" *ngIf="dropdownOpen">
+            <div class="dropdown-header">
+              <div class="dropdown-avatar">
+                {{ currentUser?.username?.charAt(0)?.toUpperCase() }}
+              </div>
+              <div class="dropdown-user-info">
+                <span class="dropdown-username">{{ currentUser?.username }}</span>
+                <span class="dropdown-role">
+                  {{ authService.isAdmin() ? 'Administrator' : 'Player' }}
+                </span>
+              </div>
+            </div>
+
+            <div class="dropdown-divider"></div>
+
+            <button class="dropdown-item" (click)="goToProfile()">
+              <span class="material-icons-round">manage_accounts</span>
+              My Profile
+            </button>
+
+            <button class="dropdown-item"
+                    [routerLink]="authService.isAdmin() ? '/admin/dashboard' : '/player/dashboard'"
+                    (click)="dropdownOpen = false">
+              <span class="material-icons-round">dashboard</span>
+              Dashboard
+            </button>
+
+            <div class="dropdown-divider"></div>
+
+            <button class="dropdown-item logout-item" (click)="logout()">
+              <span class="material-icons-round">logout</span>
+              Sign Out
+            </button>
+          </div>
+        </div>
+      </ng-container>
+    </div>
+
+    <!-- Hamburger (mobile only) -->
+    <button class="hamburger" [class.is-open]="mobileOpen"
+            (click)="toggleMobile()" aria-label="Toggle navigation menu">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+
+  </div>
+</nav>
+
+<!-- Mobile drawer -->
+<div class="mobile-drawer" [class.is-open]="mobileOpen">
+  <div class="mobile-links">
+    <a class="mobile-link" routerLink="/tournaments"
+       routerLinkActive="active" (click)="closeMobile()">
+      <span class="material-icons-round">emoji_events</span>
+      Tournaments
+    </a>
+    <ng-container *ngIf="authService.isAdmin()">
+      <a class="mobile-link" routerLink="/admin/games"
+         routerLinkActive="active" (click)="closeMobile()">
+        <span class="material-icons-round">sports_esports</span>
+        Games
+      </a>
+      <a class="mobile-link" routerLink="/admin/players"
+         routerLinkActive="active" (click)="closeMobile()">
+        <span class="material-icons-round">group</span>
+        Players
+      </a>
+      <a class="mobile-link" routerLink="/admin/dashboard"
+         routerLinkActive="active" (click)="closeMobile()">
+        <span class="material-icons-round">settings</span>
+        Dashboard
+      </a>
+    </ng-container>
+    <ng-container *ngIf="authService.isPlayer()">
+      <a class="mobile-link" routerLink="/player/dashboard"
+         routerLinkActive="active" (click)="closeMobile()">
+        <span class="material-icons-round">dashboard</span>
+        Dashboard
+      </a>
+      <a class="mobile-link" routerLink="/player/profile"
+         routerLinkActive="active" (click)="closeMobile()">
+        <span class="material-icons-round">manage_accounts</span>
+        Profile
+      </a>
+    </ng-container>
+  </div>
+
+  <div class="mobile-footer">
+    <ng-container *ngIf="!authService.isLoggedIn()">
+      <a routerLink="/auth/login" class="btn btn-primary" (click)="closeMobile()">
+        Sign In
+      </a>
+    </ng-container>
+    <ng-container *ngIf="authService.isLoggedIn()">
+      <div class="mobile-user">
+        <div class="mobile-avatar">
+          {{ currentUser?.username?.charAt(0)?.toUpperCase() }}
+        </div>
+        <div>
+          <div class="mobile-username">{{ currentUser?.username }}</div>
+          <div class="mobile-role">
+            {{ authService.isAdmin() ? 'Administrator' : 'Player' }}
+          </div>
+        </div>
+      </div>
+      <button class="btn btn-sm btn-outline-danger" (click)="logout(); closeMobile()">
+        Sign Out
+      </button>
+    </ng-container>
+  </div>
+</div>
+
+<!-- Mobile backdrop -->
+<div class="mobile-backdrop" *ngIf="mobileOpen" (click)="closeMobile()"></div>

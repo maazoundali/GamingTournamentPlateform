@@ -1,0 +1,88 @@
+<ng-container *ngIf="authService.isPlayer()">
+
+  <!-- Transparent backdrop — clicking outside closes the panel -->
+  <div class="bell-backdrop" *ngIf="open" (click)="close()"></div>
+
+  <div class="bell-wrap">
+
+    <!-- Bell button -->
+    <button class="bell-btn" (click)="toggle()" aria-label="Notifications">
+      <span class="material-icons-round bell-icon">notifications</span>
+      <span class="bell-badge" *ngIf="totalCount > 0">
+        {{ totalCount > 9 ? '9+' : totalCount }}
+      </span>
+    </button>
+
+    <!-- Dropdown panel -->
+    <div class="bell-panel" *ngIf="open">
+      <div class="bell-header">
+        <span class="material-icons-round" style="font-size:16px">notifications</span>
+        Notifications
+        <span class="bell-count" *ngIf="totalCount > 0">{{ totalCount }}</span>
+      </div>
+
+      <!-- Empty state -->
+      <div class="bell-empty" *ngIf="totalCount === 0">
+        <span class="material-icons-round" style="font-size:32px;color:var(--text-muted)">notifications_none</span>
+        <p>No new notifications</p>
+      </div>
+
+      <div class="bell-items">
+
+        <!-- General notifications (role changes, etc.) -->
+        <ng-container *ngIf="generalNotifs.length > 0">
+          <div class="bell-section-label">Activity</div>
+          <div class="bell-item" *ngFor="let n of generalNotifs">
+            <div class="bell-item-icon bell-item-icon--info">
+              <span class="material-icons-round">info</span>
+            </div>
+            <div class="bell-item-body">
+              <p class="bell-item-title">{{ n.message }}</p>
+              <div class="bell-item-actions" *ngIf="n.teamId">
+                <a class="btn-view" [routerLink]="['/teams', n.teamId]" (click)="close()">
+                  View Team →
+                </a>
+              </div>
+            </div>
+          </div>
+        </ng-container>
+
+        <!-- Invitations -->
+        <ng-container *ngIf="invitations.length > 0">
+          <div class="bell-section-label">Team Invitations</div>
+          <div class="bell-item" *ngFor="let inv of invitations">
+            <div class="bell-item-icon">
+              <span class="material-icons-round">group_add</span>
+            </div>
+            <div class="bell-item-body">
+              <p class="bell-item-title">
+                Invited to <strong>{{ inv.name }}</strong>
+              </p>
+              <p class="bell-item-sub">
+                <span class="material-icons-round" style="font-size:12px;vertical-align:middle">emoji_events</span>
+                {{ inv.tournamentName }}
+              </p>
+              <p class="bell-item-sub">
+                <span class="material-icons-round" style="font-size:12px;vertical-align:middle">military_tech</span>
+                Captain: {{ inv.captainNickname }}
+              </p>
+              <div class="bell-item-actions">
+                <button class="btn-accept" (click)="accept(inv.id)">Accept</button>
+                <button class="btn-decline" (click)="decline(inv.id)">Decline</button>
+              </div>
+            </div>
+          </div>
+        </ng-container>
+
+      </div>
+
+      <div class="bell-footer" *ngIf="invitations.length > 0">
+        <a routerLink="/player/dashboard" [queryParams]="{tab: 'invitations'}" (click)="close()">
+          View all invitations in Dashboard →
+        </a>
+      </div>
+    </div>
+
+  </div>
+
+</ng-container>

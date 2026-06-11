@@ -1,0 +1,160 @@
+<div class="auth-wrapper">
+
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+
+  <!-- Left brand panel -->
+  <div class="auth-brand">
+    <a routerLink="/" class="brand-logo">
+      <span class="material-icons-round brand-bolt">bolt</span>
+      <span class="brand-name">TournamentHub</span>
+    </a>
+    <h1 class="brand-headline">
+      Enter<br>the<br><span class="brand-accent">Arena.</span>
+    </h1>
+    <p class="brand-sub">
+      Create your account and start competing in organized gaming tournaments today.
+    </p>
+    <div class="brand-perks">
+      <div class="perk">
+        <span class="material-icons-round perk-icon">emoji_events</span>
+        <span>Join unlimited tournaments</span>
+      </div>
+      <div class="perk">
+        <span class="material-icons-round perk-icon">group</span>
+        <span>Create and lead teams</span>
+      </div>
+      <div class="perk">
+        <span class="material-icons-round perk-icon">leaderboard</span>
+        <span>Climb the global leaderboard</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right form card -->
+  <div class="auth-form-side">
+    <div class="auth-card">
+
+      <div class="auth-header">
+        <div class="auth-icon-wrap">
+          <span class="material-icons-round auth-icon">person_add</span>
+        </div>
+        <h2>Join the Arena</h2>
+        <p>Create your player account</p>
+      </div>
+
+      <div class="error-alert" *ngIf="error">
+        <span class="material-icons-round">warning</span>
+        {{ error }}
+      </div>
+
+      <form [formGroup]="form" (ngSubmit)="onSubmit()">
+        <div class="row g-3">
+
+          <div class="col-12">
+            <label class="form-label">Username</label>
+            <div class="input-icon-wrap">
+              <span class="material-icons-round input-icon">badge</span>
+              <input type="text" class="form-control"
+                     formControlName="username"
+                     placeholder="Your login username"
+                     [class.is-invalid]="username.invalid && username.touched">
+            </div>
+            <div class="invalid-feedback" *ngIf="username.errors?.['required'] && username.touched">Username is required.</div>
+            <div class="invalid-feedback" *ngIf="username.errors?.['minlength'] && username.touched">At least 3 characters.</div>
+          </div>
+
+          <div class="col-12">
+            <label class="form-label">Email</label>
+            <div class="input-icon-wrap">
+              <span class="material-icons-round input-icon">email</span>
+              <input type="email" class="form-control"
+                     formControlName="email"
+                     placeholder="your@email.com"
+                     [class.is-invalid]="email.invalid && email.touched">
+            </div>
+            <div class="invalid-feedback" *ngIf="email.errors?.['required'] && email.touched">Email is required.</div>
+            <div class="invalid-feedback" *ngIf="email.errors?.['email'] && email.touched">Enter a valid email.</div>
+          </div>
+
+          <div class="col-12">
+            <label class="form-label">Password</label>
+            <div class="input-icon-wrap">
+              <span class="material-icons-round input-icon">lock</span>
+              <input [type]="showPassword ? 'text' : 'password'"
+                     class="form-control"
+                     formControlName="password"
+                     placeholder="Min. 6 characters"
+                     [class.is-invalid]="password.invalid && password.touched">
+              <button class="btn-eye" type="button" (click)="showPassword = !showPassword"
+                      [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'">
+                <span class="material-icons-round">{{ showPassword ? 'visibility_off' : 'visibility' }}</span>
+              </button>
+            </div>
+            <div class="invalid-feedback d-block" *ngIf="password.invalid && password.touched">
+              Password must be at least 6 characters.
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label">
+              Nickname <span class="required">*</span>
+            </label>
+            <div class="input-icon-wrap">
+              <span class="material-icons-round input-icon">sports_esports</span>
+              <input type="text" class="form-control"
+                     formControlName="nickname"
+                     placeholder="Display name"
+                     [class.is-invalid]="nickname.invalid && nickname.touched">
+            </div>
+            <div class="invalid-feedback" *ngIf="nickname.errors?.['required'] && nickname.touched">Nickname is required.</div>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label">Country <span class="optional">(optional)</span></label>
+            <div class="input-icon-wrap">
+              <span class="material-icons-round input-icon">public</span>
+              <input type="text" class="form-control" formControlName="country" placeholder="e.g. Tunisia">
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label">Gender <span class="optional">(optional)</span></label>
+            <select class="form-select" formControlName="gender">
+              <option value="">Prefer not to say</option>
+              <option value="MALE">Male</option>
+              <option value="FEMALE">Female</option>
+              <option value="OTHER">Other</option>
+            </select>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label">Age <span class="optional">(optional)</span></label>
+            <input type="number" class="form-control" formControlName="age"
+                   placeholder="e.g. 22" min="13" max="100">
+            <div class="invalid-feedback d-block"
+                 *ngIf="form.get('age')?.invalid && form.get('age')?.touched">
+              Age must be between 13 and 100.
+            </div>
+          </div>
+
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100 btn-submit mt-3" [disabled]="loading">
+          <span *ngIf="loading" class="btn-spinner"></span>
+          <span class="material-icons-round" *ngIf="!loading" style="font-size:17px">rocket_launch</span>
+          {{ loading ? 'Creating account…' : 'Create Account' }}
+        </button>
+
+      </form>
+
+      <div class="auth-footer">
+        Already have an account?
+        <a routerLink="/auth/login">Sign in</a>
+      </div>
+
+    </div>
+  </div>
+
+</div>

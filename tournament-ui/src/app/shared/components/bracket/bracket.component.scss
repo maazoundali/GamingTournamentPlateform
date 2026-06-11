@@ -1,0 +1,345 @@
+// ── Constants ───────────────────────────────────────────
+$conn-w:    28px;   // horizontal arm width
+$conn-col:  $conn-w * 2; // gap column between rounds
+
+// ── Outer container ─────────────────────────────────────
+.bracket-outer {
+  width: 100%;
+  overflow: hidden;
+}
+
+.bracket-scroll {
+  overflow-x: auto;
+  padding-bottom: 1rem;
+
+  // Custom scrollbar
+  &::-webkit-scrollbar       { height: 4px; }
+  &::-webkit-scrollbar-track { background: var(--dark-2); }
+  &::-webkit-scrollbar-thumb { background: var(--cyan-dim); border-radius: 2px; }
+}
+
+// ── Bracket layout ──────────────────────────────────────
+.bracket {
+  display: flex;
+  align-items: flex-start;
+  gap: 0;
+  min-width: max-content;
+  padding: 1rem 0.5rem 2rem;
+}
+
+// ── Round column ────────────────────────────────────────
+.round-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 200px;
+  max-width: 220px;
+}
+
+.round-label {
+  font-family: var(--font-display);
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--cyan);
+  background: var(--cyan-glow);
+  border: 1px solid var(--cyan-border);
+  border-radius: 4px;
+  padding: 4px 12px;
+  margin-bottom: 1.25rem;
+  white-space: nowrap;
+}
+
+.round-pairs {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+// ── Pair (groups upper + lower slot) ────────────────────
+.bracket-pair {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  width: 100%;
+}
+
+// ── Slot ────────────────────────────────────────────────
+.bracket-slot {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 4px 0;
+}
+
+// ── Gap column between rounds ────────────────────────────
+.round-gap {
+  width: $conn-col;
+  flex-shrink: 0;
+  align-self: stretch;
+  position: relative;
+}
+
+// ── Connector lines ─────────────────────────────────────
+// We draw connectors on .bracket-pair using ::before (vertical) and
+// the .bracket-slot using ::after (horizontal arm).
+// This works because the pair height = 2 × slot height for all rounds,
+// so upper center = 25% and lower center = 75% of pair height.
+
+// Right horizontal arm from every slot
+.bracket-slot::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: calc(-#{$conn-col} + #{$conn-w});
+  width: $conn-w;
+  height: 2px;
+  background: var(--border);
+  z-index: 1;
+}
+
+// Vertical line connecting a pair's two horizontal arms
+.bracket-pair::before {
+  content: '';
+  position: absolute;
+  top: 25%;
+  right: calc(-#{$conn-col} + #{$conn-w});
+  width: 2px;
+  height: 50%;
+  background: var(--border);
+  z-index: 1;
+}
+
+// Outgoing arm from midpoint of vertical to the next round
+.bracket-pair::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: calc(-#{$conn-col});
+  width: $conn-w;
+  height: 2px;
+  background: var(--border);
+  z-index: 1;
+}
+
+// Hide connectors on last round (no next round to connect to)
+.round-col:last-of-type .bracket-slot::after,
+.round-col:last-of-type .bracket-pair::before,
+.round-col:last-of-type .bracket-pair::after { display: none; }
+
+// ── Match card ──────────────────────────────────────────
+.match-card {
+  width: 100%;
+  background: var(--dark-3);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  transition: border-color 0.2s, box-shadow 0.2s;
+
+  &.status-scheduled {
+    border-left: 3px solid var(--blue);
+  }
+
+  &.status-completed {
+    border-left: 3px solid var(--green);
+  }
+
+  &.status-cancelled {
+    border-left: 3px solid var(--coral);
+    opacity: 0.6;
+  }
+
+  &:hover {
+    border-color: var(--cyan-border);
+    box-shadow: 0 0 16px var(--cyan-glow);
+  }
+}
+
+// ── Team row ────────────────────────────────────────────
+.match-team {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.75rem;
+  min-height: 34px;
+  transition: background 0.15s;
+
+  &.is-winner {
+    background: rgba(255, 214, 10, 0.08);
+
+    .team-name {
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    .winner-icon {
+      color: var(--gold);
+      font-size: 14px !important;
+      margin-left: auto;
+    }
+  }
+
+  &.is-loser {
+    opacity: 0.45;
+  }
+}
+
+.team-name {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 120px;
+}
+
+.team-tag {
+  font-size: 0.68rem;
+  color: var(--text-secondary);
+  flex-shrink: 0;
+}
+
+.team-score {
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  min-width: 18px;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.winner-icon { display: none; }
+.is-winner .winner-icon { display: inline-block; }
+
+// ── Separator ───────────────────────────────────────────
+.match-sep {
+  height: 1px;
+  background: var(--border);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.vs-text {
+  position: absolute;
+  font-family: var(--font-display);
+  font-size: 0.55rem;
+  font-weight: 900;
+  letter-spacing: 0.15em;
+  color: var(--black);
+  background: var(--text-secondary);
+  padding: 1px 5px;
+  border-radius: 2px;
+}
+
+.score-text {
+  position: absolute;
+  font-family: var(--font-display);
+  font-size: 0.6rem;
+  font-weight: 800;
+  color: var(--black);
+  background: var(--green);
+  padding: 1px 7px;
+  border-radius: 2px;
+  white-space: nowrap;
+}
+
+// ── Admin result form ────────────────────────────────────
+.result-form {
+  padding: 0.625rem 0.75rem;
+  border-top: 1px solid var(--border);
+  background: rgba(0,0,0,0.2);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.result-row {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.score-input {
+  width: 56px !important;
+  text-align: center;
+  font-weight: 700;
+  font-size: 0.9rem;
+  padding: 0.25rem 0.4rem !important;
+  height: 32px;
+}
+
+.result-vs {
+  font-size: 0.7rem;
+  color: var(--text-secondary);
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.result-tiebreak {
+  .form-label {
+    font-size: 0.7rem;
+    margin-bottom: 0.25rem;
+    color: var(--gold);
+  }
+}
+
+.result-btn {
+  align-self: flex-start;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem 0.75rem;
+  font-size: 0.68rem;
+}
+
+// ── Champion column ──────────────────────────────────────
+.champion-col { justify-content: center; }
+.champion-gap { width: $conn-w; }
+
+.champion-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1.5rem 1rem;
+  background:
+    linear-gradient(var(--dark-3), var(--dark-3)) padding-box,
+    conic-gradient(var(--gold), var(--cyan), var(--purple), var(--gold)) border-box;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  animation: card-border-rotate 4s linear infinite;
+  text-align: center;
+  min-width: 140px;
+}
+
+.trophy-icon {
+  font-size: 2.5rem !important;
+  color: var(--gold);
+  filter: drop-shadow(0 0 12px var(--gold));
+  animation: trophy-pulse 2s ease-in-out infinite;
+}
+
+.champion-name {
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: var(--gold);
+  letter-spacing: 0.05em;
+}
+
+@keyframes trophy-pulse {
+  0%, 100% { filter: drop-shadow(0 0 8px var(--gold)); }
+  50%       { filter: drop-shadow(0 0 20px var(--gold)); }
+}
+
+// ── Responsive ──────────────────────────────────────────
+@media (max-width: 640px) {
+  .round-col { min-width: 160px; }
+  .team-name { max-width: 85px; }
+}

@@ -1,0 +1,813 @@
+// ── Imports ────────────────────────────────────────────
+@import 'bootstrap/dist/css/bootstrap.min.css';
+
+// ── Design Tokens ──────────────────────────────────────
+:root {
+  // Core palette
+  --black:        #020408;
+  --dark-1:       #080c12;
+  --dark-2:       #0d1117;
+  --dark-3:       #141b24;
+  --dark-4:       #1c2533;
+  --dark-5:       #243040;
+
+  // Neon accents
+  --cyan:         #00f5ff;
+  --cyan-dim:     #00c4cc;
+  --cyan-glow:    rgba(0, 245, 255, 0.15);
+  --cyan-border:  rgba(0, 245, 255, 0.3);
+
+  --coral:        #ff4d6d;
+  --coral-dim:    #cc3d57;
+  --coral-glow:   rgba(255, 77, 109, 0.15);
+
+  --gold:         #ffd60a;
+  --gold-dim:     #cca800;
+  --gold-glow:    rgba(255, 214, 10, 0.15);
+
+  --purple:       #7b2fff;
+  --purple-dim:   #6020cc;
+  --purple-glow:  rgba(123, 47, 255, 0.2);
+
+  --green:        #00ff88;
+  --green-glow:   rgba(0, 255, 136, 0.15);
+
+  // Status blue (upcoming/scheduled)
+  --blue:         #64b5f6;
+  --blue-glow:    rgba(100, 181, 246, 0.15);
+
+  // Password strength gradient steps
+  --strength-fair:   #ff9800;
+  --strength-good:   #ffeb3b;
+  --strength-strong: #8bc34a;
+
+  // Text
+  --text-primary: #e8edf5;
+  --text-secondary:#8b98a8;
+  --text-dim:     #4a5568;
+
+  // Borders
+  --border:       rgba(255,255,255,0.06);
+  --border-hover: rgba(0, 245, 255, 0.25);
+
+  // Typography
+  --font-display: 'Orbitron', sans-serif;
+  --font-body:    'DM Sans', sans-serif;
+  --font-mono:    'JetBrains Mono', monospace;
+}
+
+// ── Animated gradient border property ─────────────────
+@property --border-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes card-border-rotate {
+  to { --border-angle: 360deg; }
+}
+
+// ── Page transition (targets component inserted after router-outlet) ─
+router-outlet + * {
+  animation: pageFadeIn 0.18s ease-out both;
+}
+
+@keyframes pageFadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+// ── Snackbar / Toast Notifications ────────────────────
+.snack-success .mdc-snackbar__surface {
+  background: rgba(0,255,136,0.08) !important;
+  border-left: 4px solid var(--green) !important;
+  color: var(--text-primary) !important;
+}
+
+.snack-error .mdc-snackbar__surface {
+  background: rgba(255,77,109,0.08) !important;
+  border-left: 4px solid var(--coral) !important;
+  color: var(--text-primary) !important;
+}
+
+.snack-info .mdc-snackbar__surface {
+  background: var(--dark-4) !important;
+  border-left: 4px solid var(--cyan) !important;
+  color: var(--text-primary) !important;
+}
+
+// ── Skeleton / shimmer utility classes ────────────────
+.sk {
+  background: linear-gradient(
+    90deg,
+    var(--dark-4) 25%,
+    var(--dark-5) 50%,
+    var(--dark-4) 75%
+  );
+  background-size: 200% 100%;
+  border-radius: 4px;
+  animation: shimmer 1.4s infinite ease-in-out;
+  flex-shrink: 0;
+}
+
+.sk-avatar {
+  @extend .sk;
+  border-radius: 50%;
+}
+
+.sk-circle {
+  @extend .sk;
+  border-radius: 50%;
+}
+
+@keyframes shimmer {
+  0%   { background-position:  200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+// ── Button inline spinner (replaces Bootstrap spinner-border-sm) ──
+.btn-spinner {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.65s linear infinite;
+  vertical-align: middle;
+  margin-right: 0.5rem;
+  flex-shrink: 0;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+// ── Base Reset ─────────────────────────────────────────
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font-body);
+  background-color: var(--dark-1);
+  color: var(--text-primary);
+  min-height: 100vh;
+  font-size: 15px;
+  line-height: 1.6;
+  // Grid background texture
+  background-image:
+    linear-gradient(rgba(0,245,255,0.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,245,255,0.02) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+// ── Typography ─────────────────────────────────────────
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--text-primary);
+}
+
+h1 { font-size: clamp(1.75rem, 4vw, 2.5rem); }
+h2 { font-size: clamp(1.4rem, 3vw, 2rem); }
+h3 { font-size: clamp(1.1rem, 2.5vw, 1.5rem); }
+
+code, pre, .mono {
+  font-family: var(--font-mono);
+}
+
+// ── Scrollbar ──────────────────────────────────────────
+::-webkit-scrollbar        { width: 5px; height: 5px; }
+::-webkit-scrollbar-track  { background: var(--dark-1); }
+::-webkit-scrollbar-thumb  {
+  background: var(--cyan-dim);
+  border-radius: 3px;
+}
+
+// ── Page Wrapper ───────────────────────────────────────
+.page-wrapper {
+  padding: 2.5rem 2rem;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+// ══════════════════════════════════════════════════════
+//  BUTTONS — Cyberpunk Angled Style
+// ══════════════════════════════════════════════════════
+
+.btn {
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+  white-space: nowrap;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  &:hover::before { opacity: 1; }
+}
+
+// Primary — Cyan neon
+.btn-primary {
+  background: transparent;
+  color: var(--cyan);
+  border: 1px solid var(--cyan);
+  padding: 0.6rem 1.4rem;
+  border-radius: 4px;
+  box-shadow: 0 0 12px var(--cyan-glow), inset 0 0 12px var(--cyan-glow);
+
+  &::before {
+    background: var(--cyan-glow);
+  }
+
+  &:hover, &:focus {
+    background: var(--cyan);
+    color: var(--black);
+    box-shadow: 0 0 24px var(--cyan), 0 0 48px var(--cyan-glow);
+    transform: translateY(-1px);
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+  }
+}
+
+// Danger — Coral neon
+.btn-danger, .btn-outline-danger {
+  background: transparent;
+  color: var(--coral);
+  border: 1px solid var(--coral);
+  padding: 0.6rem 1.4rem;
+  border-radius: 4px;
+  box-shadow: 0 0 12px var(--coral-glow);
+
+  &:hover {
+    background: var(--coral);
+    color: #fff;
+    box-shadow: 0 0 24px var(--coral), 0 0 48px var(--coral-glow);
+    transform: translateY(-1px);
+  }
+}
+
+// Success — Green neon
+.btn-success, .btn-outline-success {
+  background: transparent;
+  color: var(--green);
+  border: 1px solid var(--green);
+  padding: 0.6rem 1.4rem;
+  border-radius: 4px;
+  box-shadow: 0 0 12px var(--green-glow);
+
+  &:hover {
+    background: var(--green);
+    color: var(--black);
+    box-shadow: 0 0 24px var(--green), 0 0 48px var(--green-glow);
+    transform: translateY(-1px);
+  }
+}
+
+// Secondary / Outline
+.btn-secondary,
+.btn-outline-secondary,
+.btn-outline-light,
+.btn-outline-primary {
+  background: transparent;
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+  padding: 0.6rem 1.4rem;
+  border-radius: 4px;
+
+  &:hover {
+    border-color: var(--cyan-border);
+    color: var(--cyan);
+    background: var(--cyan-glow);
+    transform: translateY(-1px);
+  }
+}
+
+// Sizes
+.btn-sm {
+  padding: 0.35rem 0.85rem;
+  font-size: 0.65rem;
+}
+
+.btn-lg {
+  padding: 0.85rem 2rem;
+  font-size: 0.8rem;
+}
+
+// ══════════════════════════════════════════════════════
+//  CARDS — Glass Morphism
+// ══════════════════════════════════════════════════════
+
+.card {
+  background: rgba(13, 17, 23, 0.8) !important;
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--border) !important;
+  border-radius: 8px !important;
+  color: var(--text-primary) !important;
+  transition: border-color 0.3s, box-shadow 0.3s;
+
+  &:hover {
+    border-color: var(--cyan-border) !important;
+    box-shadow: 0 0 20px var(--cyan-glow);
+  }
+}
+
+// ══════════════════════════════════════════════════════
+//  FORMS
+// ══════════════════════════════════════════════════════
+
+.form-control, .form-select {
+  background: var(--dark-3) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 4px !important;
+  color: var(--text-primary) !important;
+  font-family: var(--font-body);
+  transition: border-color 0.2s, box-shadow 0.2s;
+
+  &:focus {
+    border-color: var(--cyan) !important;
+    box-shadow: 0 0 0 2px var(--cyan-glow),
+                0 0 12px var(--cyan-glow) !important;
+    background: var(--dark-3) !important;
+    outline: none;
+  }
+
+  &::placeholder { color: var(--text-dim) !important; }
+
+  &.is-invalid {
+    border-color: var(--coral) !important;
+    box-shadow: 0 0 0 2px var(--coral-glow) !important;
+  }
+}
+
+.form-label {
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  margin-bottom: 0.5rem;
+}
+
+.invalid-feedback { color: var(--coral); font-size: 0.78rem; }
+
+// ══════════════════════════════════════════════════════
+//  TABLES
+// ══════════════════════════════════════════════════════
+
+// Wrap every Bootstrap table in an overflow-x scroller on mobile
+.table-card {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+
+  &::-webkit-scrollbar       { height: 3px; }
+  &::-webkit-scrollbar-track { background: var(--dark-2); }
+  &::-webkit-scrollbar-thumb { background: var(--cyan-dim); border-radius: 2px; }
+}
+
+.table {
+  color: var(--text-primary) !important;
+  border-color: var(--border) !important;
+  margin: 0;
+
+  thead tr {
+    background: transparent !important;
+    border-bottom: 1px solid var(--cyan-border) !important;
+  }
+
+  th {
+    font-family: var(--font-display);
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--cyan) !important;
+    background: transparent !important;
+    padding: 0.875rem 1rem;
+    border: none !important;
+  }
+
+  td {
+    border-color: var(--border) !important;
+    padding: 0.875rem 1rem;
+    vertical-align: middle;
+  }
+
+  tbody tr {
+    transition: background 0.15s;
+
+    &:hover {
+      background: rgba(0, 245, 255, 0.03) !important;
+    }
+  }
+}
+
+// ══════════════════════════════════════════════════════
+//  TABS — Global sliding indicator
+// ══════════════════════════════════════════════════════
+
+.tabs-nav {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+  gap: 0;
+  margin-bottom: 2rem;
+}
+
+.tab-btn {
+  position: relative;
+  padding: 0.875rem 1.25rem;
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  font-family: var(--font-display);
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  transition: color 0.2s;
+
+  // Sliding underline
+  &::after {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: var(--cyan);
+    border-radius: 1px;
+    box-shadow: 0 0 8px var(--cyan);
+    transform: scaleX(0);
+    transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-origin: left;
+  }
+
+  &:hover { color: var(--text-primary); }
+
+  &.active {
+    color: var(--cyan);
+    &::after { transform: scaleX(1); }
+  }
+}
+
+.tab-count {
+  background: var(--dark-4);
+  color: var(--text-secondary);
+  font-size: 0.65rem;
+  padding: 1px 6px;
+  border-radius: 10px;
+  font-family: var(--font-body);
+  transition: background 0.2s, color 0.2s;
+}
+
+.tab-btn.active .tab-count {
+  background: var(--cyan-glow);
+  color: var(--cyan);
+}
+
+// ══════════════════════════════════════════════════════
+//  BADGES — Status indicators
+// ══════════════════════════════════════════════════════
+
+// Base badge — use with status modifier classes
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-family: var(--font-display);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 3px 10px;
+  border-radius: 4px;
+  border: 1px solid transparent;
+
+  .material-icons-round { font-size: 13px; }
+}
+
+.badge-upcoming {
+  background: rgba(0, 245, 255, 0.08);
+  color: var(--cyan);
+  border-color: rgba(0, 245, 255, 0.25);
+}
+
+.badge-ongoing {
+  background: rgba(0, 255, 136, 0.08);
+  color: var(--green);
+  border-color: rgba(0, 255, 136, 0.25);
+  position: relative;
+
+  &::before {
+    content: '';
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 6px var(--green);
+    animation: pulse-dot 1.5s ease-in-out infinite;
+    flex-shrink: 0;
+  }
+}
+
+.badge-completed {
+  background: rgba(139, 152, 168, 0.08);
+  color: var(--text-secondary);
+  border-color: rgba(139, 152, 168, 0.2);
+}
+
+.badge-cancelled {
+  background: rgba(255, 77, 109, 0.08);
+  color: var(--coral);
+  border-color: rgba(255, 77, 109, 0.25);
+}
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%       { opacity: 0.5; transform: scale(0.7); }
+}
+
+@keyframes pulse-green {
+  0%, 100% { box-shadow: 0 0 4px rgba(0,255,136,0.3); }
+  50%       { box-shadow: 0 0 12px rgba(0,255,136,0.6); }
+}
+
+// ── CSS Tooltips (auto on any element with aria-label + data-tooltip) ─
+[data-tooltip] {
+  position: relative;
+
+  &::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    bottom: calc(100% + 6px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--dark-5);
+    color: var(--text-primary);
+    font-family: var(--font-body);
+    font-size: 0.72rem;
+    white-space: nowrap;
+    padding: 4px 8px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+    z-index: 9000;
+  }
+
+  &:hover::after { opacity: 1; }
+}
+
+// ── Material Icons global sizing ──────────────────────
+.material-icons-round {
+  font-family: 'Material Icons Round';
+  font-weight: normal;
+  font-style: normal;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+// ══════════════════════════════════════════════════════
+//  ALERTS
+// ══════════════════════════════════════════════════════
+
+.alert {
+  border-radius: 4px;
+  font-size: 0.875rem;
+  border-left-width: 3px;
+
+  &.alert-success {
+    background: rgba(0, 255, 136, 0.08);
+    border-color: var(--green);
+    color: var(--green);
+  }
+
+  &.alert-danger {
+    background: rgba(255, 77, 109, 0.08);
+    border-color: var(--coral);
+    color: var(--coral);
+  }
+
+  &.alert-info {
+    background: rgba(0, 245, 255, 0.08);
+    border-color: var(--cyan);
+    color: var(--cyan);
+  }
+}
+
+// ══════════════════════════════════════════════════════
+//  UTILITY CLASSES
+// ══════════════════════════════════════════════════════
+
+.text-muted    { color: var(--text-secondary) !important; }
+.text-cyan     { color: var(--cyan) !important; }
+.text-coral    { color: var(--coral) !important; }
+.text-gold     { color: var(--gold) !important; }
+.text-green    { color: var(--green) !important; }
+.text-accent   { color: var(--cyan) !important; }
+
+// Neon text effect
+.neon-text {
+  color: var(--cyan);
+  text-shadow:
+    0 0 7px var(--cyan),
+    0 0 14px var(--cyan),
+    0 0 28px var(--cyan-dim);
+}
+
+// Glowing divider
+.neon-divider {
+  border: none;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--cyan-border),
+    transparent
+  );
+  margin: 2rem 0;
+}
+
+// Loading spinner override
+.spinner-border {
+  color: var(--cyan) !important;
+}
+
+// ══════════════════════════════════════════════════════
+//  SECTION HEADERS
+// ══════════════════════════════════════════════════════
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+
+  h2, h3 {
+    font-family: var(--font-display);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--cyan);
+  }
+
+  &::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, var(--cyan-border), transparent);
+  }
+}
+
+// ══════════════════════════════════════════════════════
+//  LOADING + EMPTY STATES
+// ══════════════════════════════════════════════════════
+
+.loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 5rem 2rem;
+  color: var(--text-secondary);
+
+  p {
+    margin-top: 1rem;
+    font-family: var(--font-display);
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--cyan);
+    animation: blink 1.5s infinite;
+  }
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.4; }
+}
+
+.empty-state {
+  text-align: center;
+  padding: 5rem 2rem;
+
+  .empty-icon { font-size: 3.5rem; margin-bottom: 1rem; opacity: 0.4; }
+
+  h3 {
+    font-family: var(--font-display);
+    font-size: 1rem;
+    letter-spacing: 0.08em;
+    color: var(--text-secondary);
+    margin-bottom: 0.5rem;
+  }
+
+  p { color: var(--text-dim); font-size: 0.875rem; }
+}
+
+.empty-state-sm {
+  text-align: center;
+  padding: 3rem 2rem;
+  color: var(--text-dim);
+  font-size: 0.875rem;
+  font-family: var(--font-display);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+// ══════════════════════════════════════════════════════
+//  FORM ERRORS — Inline field errors
+// ══════════════════════════════════════════════════════
+
+.invalid-feedback {
+  display: block !important;   // ← Bootstrap hides it by default
+  color: var(--coral);
+  font-size: 0.78rem;
+  margin-top: 0.3rem;
+}
+
+.form-control.is-invalid,
+.form-select.is-invalid {
+  border-color: var(--coral) !important;
+  box-shadow: 0 0 0 2px var(--coral-glow) !important;
+}
+
+// ══════════════════════════════════════════════════════
+//  SHAKE ANIMATION — Reusable
+// ══════════════════════════════════════════════════════
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20%       { transform: translateX(-6px); }
+  40%       { transform: translateX(6px); }
+  60%       { transform: translateX(-4px); }
+  80%       { transform: translateX(4px); }
+}
+
+.error-alert {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: rgba(255, 77, 109, 0.08);
+  border: 1px solid var(--coral);
+  border-left: 3px solid var(--coral);
+  border-radius: 4px;
+  padding: 0.75rem 1rem;
+  margin-bottom: 1.25rem;
+  color: var(--coral);
+  font-size: 0.875rem;
+  animation: shake 0.4s ease;
+  line-height: 1.4;
+
+  .error-icon { font-size: 1rem; flex-shrink: 0; }
+}
+
+.success-alert {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: rgba(0, 255, 136, 0.08);
+  border: 1px solid var(--green);
+  border-left: 3px solid var(--green);
+  border-radius: 4px;
+  padding: 0.75rem 1rem;
+  margin-bottom: 1.25rem;
+  color: var(--green);
+  font-size: 0.875rem;
+}

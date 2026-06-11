@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(node -e \"const pkg = require\\('./node_modules/chart.js/package.json'\\); console.log\\(pkg.version\\)\")",
+      "Bash(node -e \"require\\('chart.js/auto'\\); console.log\\('chart.js/auto OK'\\)\")",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(git push *)",
+      "Bash(Get-ChildItem -Path \"c:\\\\Projects\\\\GamingTournamentPlateform\" -Directory)",
+      "Bash(Select-Object Name)",
+      "Bash(Get-ChildItem -Path \"c:\\\\Projects\\\\GamingTournamentPlateform\" -Recurse -Directory)",
+      "Bash(Select-Object -First 30)",
+      "Bash(Select-Object -First 20)",
+      "Bash(Format-Table FullName)"
+    ]
+  }
+}

@@ -1,0 +1,91 @@
+<div class="page-wrapper">
+  <div class="create-card">
+
+    <!-- Loading tournament -->
+    <app-loading-spinner *ngIf="loadingTournament" />
+
+    <ng-container *ngIf="!loadingTournament">
+
+      <!-- Header -->
+      <div class="card-header-section">
+        <a [routerLink]="['/tournaments', tournamentId]"
+           class="back-link">Back to Tournament</a>
+        <h2>Create Your Team</h2>
+        <p class="text-muted" *ngIf="tournament">
+          For: <strong>{{ tournament.name }}</strong>
+          · {{ tournament.teamSize }}v{{ tournament.teamSize }}
+          · Need {{ tournament.teamSize }} players
+        </p>
+      </div>
+
+      <!-- Error -->
+      <div class="alert alert-danger" *ngIf="error">
+        ⚠️ {{ error }}
+      </div>
+
+      <!-- Form -->
+      <form [formGroup]="form" (ngSubmit)="onSubmit()">
+
+        <div class="mb-3">
+          <label class="form-label">
+            Team Name <span class="required">*</span>
+          </label>
+          <input type="text"
+                 class="form-control"
+                 formControlName="name"
+                 placeholder="e.g. Alpha Squad"
+                 [class.is-invalid]="name.invalid && name.touched">
+          <div class="invalid-feedback"
+               *ngIf="name.errors?.['required']">
+            Team name is required.
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">
+            Team Tag
+            <span class="optional">(optional, max 10 chars)</span>
+          </label>
+          <input type="text"
+                 class="form-control"
+                 formControlName="tag"
+                 placeholder="e.g. ALPHA"
+                 [class.is-invalid]="tag.invalid && tag.touched">
+          <div class="invalid-feedback"
+               *ngIf="tag.errors?.['maxlength']">
+            Tag must not exceed 10 characters.
+          </div>
+        </div>
+
+        <div class="mb-4">
+          <label class="form-label">
+            Logo URL
+            <span class="optional">(optional)</span>
+          </label>
+          <input type="text"
+                 class="form-control"
+                 formControlName="logoUrl"
+                 placeholder="https://...">
+        </div>
+
+        <div class="info-box" *ngIf="tournament">
+          <p>
+            ℹ️ You will be the <strong>Captain</strong> of this team.
+            After creating it you can invite
+            <strong>{{ tournament.teamSize - 1 }}</strong>
+            more player(s) to complete your roster.
+          </p>
+        </div>
+
+        <button type="submit"
+                class="btn btn-primary w-100 mt-3"
+                [disabled]="loading">
+          <span *ngIf="loading" class="btn-spinner"></span>
+          {{ loading ? 'Creating...' : '⚡ Create Team' }}
+        </button>
+
+      </form>
+
+    </ng-container>
+  </div>
+</div>

@@ -1,0 +1,295 @@
+<div class="page-wrapper">
+
+  <app-loading-spinner *ngIf="loading" />
+
+  <!-- Error -->
+  <div class="alert alert-danger" *ngIf="error">⚠️ {{ error }}</div>
+
+  <!-- Content -->
+  <ng-container *ngIf="!loading && tournament">
+
+    <!-- Action messages -->
+    <div class="alert alert-success alert-dismissible"
+         *ngIf="actionMsg">
+      ✅ {{ actionMsg }}
+      <button type="button" class="btn-close"
+              (click)="clearMessages()"></button>
+    </div>
+    <div class="alert alert-danger alert-dismissible"
+         *ngIf="actionError">
+      ⚠️ {{ actionError }}
+      <button type="button" class="btn-close"
+              (click)="clearMessages()"></button>
+    </div>
+
+    <!-- Header -->
+    <div class="detail-header">
+      <div class="header-left">
+        <a routerLink="/tournaments"
+           class="back-link">Back to Tournaments</a>
+        <h1>{{ tournament.name }}</h1>
+        <div class="header-meta">
+          <span class="game-tag">🎮 {{ tournament.gameName }}</span>
+          <span class="status-badge"
+                [ngClass]="getStatusClass(tournament.status)">
+            {{ tournament.status }}
+          </span>
+          <span class="format-tag">
+            {{ tournament.format }} · {{ tournament.teamSize }}v{{ tournament.teamSize }}
+          </span>
+        </div>
+      </div>
+
+      <!-- Admin Actions -->
+      <div class="header-actions" *ngIf="authService.isAdmin()">
+        <button class="btn btn-primary"
+                *ngIf="tournament.status === 'UPCOMING'"
+                (click)="generateMatches()">
+          ⚡ Generate Matches
+        </button>
+      </div>
+
+      <!-- Player Actions -->
+      <div class="header-actions" *ngIf="authService.isPlayer()">
+        <button class="btn btn-primary"
+                *ngIf="tournament.status === 'UPCOMING'"
+                (click)="navigateToCreateTeam()">
+          + Create Team
+        </button>
+      </div>
+    </div>
+
+    <!-- Stats Bar -->
+    <div class="stats-bar">
+      <div class="stat-item">
+        <span class="stat-value">{{ tournament.currentTeams }}</span>
+        <span class="stat-label">Teams Registered</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-value">{{ tournament.maxTeams }}</span>
+        <span class="stat-label">Max Teams</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-value">{{ tournament.teamSize }}</span>
+        <span class="stat-label">Players per Team</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-value">
+          {{ tournament.startDate | date:'mediumDate' }}
+        </span>
+        <span class="stat-label">Start Date</span>
+      </div>
+      <div class="stat-item" *ngIf="tournament.endDate">
+        <span class="stat-value">
+          {{ tournament.endDate | date:'mediumDate' }}
+        </span>
+        <span class="stat-label">End Date</span>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs-nav">
+      <button class="tab-btn"
+              [class.active]="activeTab === 'overview'"
+              (click)="setTab('overview')">
+        📋 Overview
+      </button>
+      <button class="tab-btn"
+              [class.active]="activeTab === 'teams'"
+              (click)="setTab('teams')">
+        👥 Teams
+        <span class="tab-count">{{ teams.length }}</span>
+      </button>
+      <button class="tab-btn"
+              [class.active]="activeTab === 'matches'"
+              (click)="setTab('matches')">
+        ⚔️ Matches
+        <span class="tab-count">{{ matches.length }}</span>
+      </button>
+      <button class="tab-btn"
+              [class.active]="activeTab === 'rankings'"
+              (click)="setTab('rankings')">
+        🏆 Rankings
+      </button>
+    </div>
+
+    <!-- ── Overview Tab ──────────────────────────────── -->
+    <div class="tab-content" *ngIf="activeTab === 'overview'">
+      <div class="overview-grid">
+        <div class="info-card">
+          <h3>About this Tournament</h3>
+          <p class="description">
+            {{ tournament.description || 'No description provided.' }}
+          </p>
+          <div class="info-rows">
+            <div class="info-row">
+            <span class="info-label">Organized by</span>
+            <span class="info-value">{{ tournament.organizer }}</span>
+          </div>
+            <div class="info-row">
+              <span class="info-label">Format</span>
+              <span class="info-value">
+                {{ tournament.format }} ({{ tournament.teamSize }}v{{ tournament.teamSize }})
+              </span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Status</span>
+              <span class="info-value">{{ tournament.status }}</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Spots Filled</span>
+              <span class="info-value">
+                {{ tournament.currentTeams }} / {{ tournament.maxTeams }}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Teams Tab ─────────────────────────────────── -->
+    <div class="tab-content" *ngIf="activeTab === 'teams'">
+
+      <div class="empty-state" *ngIf="teams.length === 0">
+        <p>No teams registered yet.</p>
+      </div>
+
+      <div class="teams-grid" *ngIf="teams.length > 0">
+        <div class="team-card" *ngFor="let team of teams">
+
+          <div class="team-header">
+            <div class="team-name-row">
+              <span class="team-name">{{ team.name }}</span>
+              <span class="team-tag" *ngIf="team.tag">[{{ team.tag }}]</span>
+            </div>
+            <span class="team-status-badge"
+                  [class.ready]="team.status === 'READY'"
+                  [class.forming]="team.status === 'FORMING'"
+                  [class.winner]="team.status === 'WINNER'"
+                  [class.eliminated]="team.status === 'ELIMINATED'">
+              {{ team.status }}
+            </span>
+          </div>
+
+          <div class="team-captain">
+            👑 Captain: {{ team.captainNickname }}
+          </div>
+
+          <div class="team-members">
+            <div class="member-row"
+                 *ngFor="let member of team.members">
+              <span class="member-role-icon">
+                {{ member.role === 'CAPTAIN' ? '👑' : '🎮' }}
+              </span>
+              <span class="member-nickname">{{ member.nickname }}</span>
+              <span class="member-status"
+                    [class.accepted]="member.invitationStatus === 'ACCEPTED'"
+                    [class.pending]="member.invitationStatus === 'PENDING'">
+                {{ member.invitationStatus }}
+              </span>
+            </div>
+          </div>
+
+          <div class="team-footer">
+            {{ team.acceptedMemberCount }} / {{ tournament.teamSize }} members
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Matches Tab ───────────────────────────────── -->
+    <div class="tab-content" *ngIf="activeTab === 'matches'">
+
+      <!-- Empty state -->
+      <div class="empty-state" *ngIf="matches.length === 0">
+        <span class="material-icons-round" style="font-size:3rem;opacity:0.3">sports_martial_arts</span>
+        <h3>No matches yet</h3>
+        <p class="text-muted" *ngIf="tournament.status === 'UPCOMING'">
+          Matches will appear after the admin generates them.
+        </p>
+        <p class="text-muted" *ngIf="tournament.status !== 'UPCOMING'">
+          No matches found.
+        </p>
+      </div>
+
+      <!-- Bracket -->
+      <app-bracket
+        *ngIf="matches.length > 0"
+        [matches]="matches"
+        [isAdmin]="authService.isAdmin()"
+        [resultForms]="resultForm"
+        (submitResult)="submitResult($event)">
+      </app-bracket>
+
+    </div>
+
+    <!-- ── Rankings Tab ──────────────────────────────── -->
+    <div class="tab-content" *ngIf="activeTab === 'rankings'">
+
+      <div class="empty-state" *ngIf="rankings.length === 0">
+        <p>Rankings will appear after matches are played.</p>
+      </div>
+
+      <div class="rankings-table" *ngIf="rankings.length > 0">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Team</th>
+              <th>Members</th>
+              <th>W</th>
+              <th>L</th>
+              <th>Points</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let r of rankings"
+                [class.winner-row]="r.status === 'WINNER'"
+                [class.eliminated-row]="r.status === 'ELIMINATED'">
+              <td>
+                <span class="position"
+                      [class.gold]="r.position === 1"
+                      [class.silver]="r.position === 2"
+                      [class.bronze]="r.position === 3">
+                  {{ r.position === 1 ? '🥇' :
+                     r.position === 2 ? '🥈' :
+                     r.position === 3 ? '🥉' : r.position }}
+                </span>
+              </td>
+              <td>
+                <strong>{{ r.teamName }}</strong>
+                <span class="text-muted ms-1"
+                      *ngIf="r.teamTag">
+                  [{{ r.teamTag }}]
+                </span>
+              </td>
+              <td>
+                <div class="members-cell">
+                  <span *ngFor="let nick of r.memberNicknames"
+                        class="member-chip">
+                    {{ nick }}
+                  </span>
+                </div>
+              </td>
+              <td class="text-success fw-bold">{{ r.wins }}</td>
+              <td class="text-danger fw-bold">{{ r.losses }}</td>
+              <td>
+                <strong class="text-accent">{{ r.points }}</strong>
+              </td>
+              <td>
+                <span class="status-chip"
+                      [class.winner]="r.status === 'WINNER'"
+                      [class.eliminated]="r.status === 'ELIMINATED'">
+                  {{ r.status }}
+                </span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </ng-container>
+</div>

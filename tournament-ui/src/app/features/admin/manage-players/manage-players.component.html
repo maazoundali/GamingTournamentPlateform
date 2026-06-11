@@ -1,0 +1,132 @@
+<div class="page-wrapper">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <h1>👥 Manage Players</h1>
+      <p class="text-muted">{{ players.length }} players registered</p>
+    </div>
+  </div>
+
+  <!-- Messages -->
+  <div class="alert alert-success alert-dismissible" *ngIf="actionMsg">
+    ✅ {{ actionMsg }}
+    <button type="button" class="btn-close"
+            (click)="clearMessages()"></button>
+  </div>
+  <div class="alert alert-danger alert-dismissible" *ngIf="actionError">
+    ⚠️ {{ actionError }}
+    <button type="button" class="btn-close"
+            (click)="clearMessages()"></button>
+  </div>
+ <div class="reset-panel" *ngIf="resetingPlayerId !== null">
+  <div class="reset-panel-header">
+    <h4>🔑 Reset Password for <strong>{{ resetingPlayerName }}</strong></h4>
+    <button class="btn btn-sm btn-outline-secondary"
+            (click)="closeResetForm()">✕</button>
+  </div>
+
+  <form [formGroup]="resetForm"
+        (ngSubmit)="submitResetPassword()"
+        class="reset-form-row">
+
+    <input type="password"
+           class="form-control"
+           formControlName="newPassword"
+           placeholder="New password (min. 6 characters)">
+
+    <button type="submit"
+            class="btn btn-primary"
+            [disabled]="resetForm.invalid || !resetingPlayerId">
+      Set Password
+    </button>
+
+    <button type="button"
+            class="btn btn-secondary"
+            (click)="closeResetForm()">
+      Cancel
+    </button>
+  </form>
+
+  <div class="text-danger mt-1"
+       *ngIf="resetForm.get('newPassword')?.touched && resetForm.get('newPassword')?.invalid">
+    Password must be at least 6 characters
+  </div>
+</div>
+
+  <!-- Search -->
+  <div class="search-bar">
+    <span class="search-icon">🔍</span>
+    <input type="text"
+           class="form-control search-input"
+           placeholder="Search by nickname, username or email..."
+           [(ngModel)]="search"
+           (ngModelChange)="onSearch()">
+  </div>
+
+  <app-loading-spinner *ngIf="loading" />
+
+  <!-- Table -->
+  <div class="table-card" *ngIf="!loading">
+
+    <div class="empty-state-sm" *ngIf="filtered.length === 0">
+      {{ search ? 'No players match your search.' : 'No players yet.' }}
+    </div>
+
+    <table class="table" *ngIf="filtered.length > 0">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Player</th>
+          <th>Username</th>
+          <th>Email</th>
+          <th>Country</th>
+          <th>Score</th>
+          <th>Joined</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let p of filtered">
+          <td class="text-muted">{{ p.id }}</td>
+          <td>
+            <div class="player-cell">
+              <div class="player-avatar">
+                {{ p.nickname.charAt(0).toUpperCase() }}
+              </div>
+              <strong>{{ p.nickname }}</strong>
+            </div>
+          </td>
+          <td class="text-muted">@{{ p.username }}</td>
+          <td class="text-muted">{{ p.email }}</td>
+          <td>
+            <span *ngIf="p.country">🌍 {{ p.country }}</span>
+            <span class="text-muted" *ngIf="!p.country">—</span>
+          </td>
+          <td>
+            <span class="score-badge">⭐ {{ p.globalScore }}</span>
+          </td>
+          <td class="text-muted">
+            {{ p.createdAt | date:'mediumDate' }}
+          </td>
+          
+          <td>
+  <div class="action-btns">
+    <button class="btn btn-sm btn-outline-secondary"
+            (click)="openResetPassword(p)"
+            data-tooltip="Reset password">
+      <span class="material-icons-round" style="font-size:15px">lock_reset</span>
+    </button>
+    <button class="btn btn-sm btn-outline-danger"
+            (click)="deletePlayer(p)"
+            data-tooltip="Delete player">
+      <span class="material-icons-round" style="font-size:15px">delete</span>
+    </button>
+  </div>
+</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>

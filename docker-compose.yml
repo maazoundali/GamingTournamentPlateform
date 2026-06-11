@@ -1,0 +1,49 @@
+version: '3.9'
+
+services:
+
+  # ── PostgreSQL ─────────────────────────────────────────
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB:       tournament_db
+      POSTGRES_USER:     ${DB_USERNAME:-tournament_user}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-tournament123}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-tournament_user}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ── Spring Boot API ────────────────────────────────────
+  backend:
+    build: ./tournament-api
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: dev
+      DB_URL:      jdbc:postgresql://db:5432/tournament_db
+      DB_USERNAME: ${DB_USERNAME:-tournament_user}
+      DB_PASSWORD: ${DB_PASSWORD:-tournament123}
+      JWT_SECRET:  ${JWT_SECRET:-404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970}
+    ports:
+      - "8080:8080"
+
+  # ── Angular Frontend ───────────────────────────────────
+  frontend:
+    build: ./tournament-ui
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "4200:80"
+
+volumes:
+  postgres_data:

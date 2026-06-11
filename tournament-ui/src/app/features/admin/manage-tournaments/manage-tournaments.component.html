@@ -1,0 +1,214 @@
+<div class="page-wrapper">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <h1>🏆 Manage Tournaments</h1>
+      <p class="text-muted">Create and manage tournaments</p>
+    </div>
+    <button class="btn btn-primary" (click)="openCreate()">
+      + Create Tournament
+    </button>
+  </div>
+
+  <!-- Messages -->
+  <div class="alert alert-success alert-dismissible" *ngIf="actionMsg">
+    ✅ {{ actionMsg }}
+    <button type="button" class="btn-close"
+            (click)="clearMessages()"></button>
+  </div>
+  <div class="alert alert-danger alert-dismissible" *ngIf="actionError">
+    ⚠️ {{ actionError }}
+    <button type="button" class="btn-close"
+            (click)="clearMessages()"></button>
+  </div>
+
+  <!-- Create / Edit Form -->
+  <div class="form-panel" *ngIf="showForm">
+    <h3>{{ editingTournament ? 'Edit Tournament' : 'Create Tournament' }}</h3>
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()">
+      <div class="row g-3">
+
+        <div class="col-12">
+          <label class="form-label">
+            Tournament Name <span class="required">*</span>
+          </label>
+          <input type="text" class="form-control"
+                 formControlName="name"
+                 [class.is-invalid]="name.invalid && name.touched">
+          <div class="invalid-feedback">Name is required.</div>
+        </div>
+
+        <div class="col-12">
+          <label class="form-label">Description</label>
+          <textarea class="form-control" rows="2"
+                    formControlName="description"
+                    placeholder="Tournament details..."></textarea>
+        </div>
+
+        <div class="col-12">
+        <label class="form-label">
+          Organizer Name
+          <span class="optional">(optional — defaults to your username)</span>
+        </label>
+        <input type="text"
+         class="form-control"
+         formControlName="organizer"
+         placeholder="e.g. ESL Gaming Tunisia, Clan XYZ, ...">
+      </div>
+
+        <div class="col-md-6">
+          <label class="form-label">
+            Game <span class="required">*</span>
+          </label>
+          <select class="form-select" formControlName="gameId"
+                  [class.is-invalid]="gameId.invalid && gameId.touched">
+            <option [ngValue]="null" disabled>Select a game</option>
+            <option *ngFor="let g of games" [ngValue]="g.id">
+              {{ g.name }}
+            </option>
+          </select>
+          <div class="invalid-feedback">Please select a game.</div>
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label">Format</label>
+          <select class="form-select" formControlName="format"
+                  (change)="onFormatChange()">
+            <option *ngFor="let f of formats" [value]="f">
+              {{ f }}
+            </option>
+          </select>
+        </div>
+
+        <div class="col-md-4">
+          <label class="form-label">Team Size</label>
+          <input type="number" class="form-control"
+                 formControlName="teamSize">
+          <div class="form-text text-muted">Auto-set by format</div>
+        </div>
+
+        <div class="col-md-4">
+          <label class="form-label">Max Teams</label>
+          <input type="number" class="form-control"
+                 formControlName="maxTeams"
+                 min="2" max="64">
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label">
+            Start Date <span class="required">*</span>
+          </label>
+          <input type="date" class="form-control"
+                 formControlName="startDate"
+                 [class.is-invalid]="startDate.invalid && startDate.touched">
+          <div class="invalid-feedback">Start date is required.</div>
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label">End Date</label>
+          <input type="date" class="form-control"
+                 formControlName="endDate">
+        </div>
+
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">
+          {{ editingTournament ? '💾 Save Changes' : '+ Create' }}
+        </button>
+        <button type="button" class="btn btn-secondary"
+                (click)="closeForm()">
+          Cancel
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <app-loading-spinner *ngIf="loading" />
+
+  <!-- Table -->
+  <div class="table-card" *ngIf="!loading">
+
+    <div class="empty-state-sm" *ngIf="tournaments.length === 0">
+      No tournaments yet.
+    </div>
+
+    <table class="table" *ngIf="tournaments.length > 0">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Name</th>
+          <th>Game</th>
+          <th>Format</th>
+          <th>Teams</th>
+          <th>Status</th>
+          <th>Start</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let t of tournaments">
+          <td class="text-muted">{{ t.id }}</td>
+          <td>
+            <a [routerLink]="['/tournaments', t.id]"
+               class="tournament-link">
+              {{ t.name }}
+            </a>
+          </td>
+          <td class="text-muted">{{ t.gameName }}</td>
+          <td>
+            <span class="format-badge">
+              {{ t.format }} · {{ t.teamSize }}v{{ t.teamSize }}
+            </span>
+          </td>
+          <td>{{ t.currentTeams }}/{{ t.maxTeams }}</td>
+          <td>
+            <span class="status-badge"
+                  [ngClass]="getStatusClass(t.status)">
+              {{ t.status }}
+            </span>
+          </td>
+          <td class="text-muted">
+            {{ t.startDate | date:'mediumDate' }}
+          </td>
+          <td>
+            <div class="action-btns">
+              <a [routerLink]="['/tournaments', t.id]"
+                 class="btn btn-sm btn-outline-secondary"
+                 aria-label="View" data-tooltip="View">
+                <span class="material-icons-round" style="font-size:15px">visibility</span>
+              </a>
+              <button class="btn btn-sm btn-outline-primary"
+                      *ngIf="t.status === 'UPCOMING'"
+                      (click)="openEdit(t)"
+                      data-tooltip="Edit">
+                <span class="material-icons-round" style="font-size:15px">edit</span>
+              </button>
+              <button class="btn btn-sm btn-outline-success"
+                      *ngIf="t.status === 'UPCOMING'"
+                      (click)="changeStatus(t, 'ONGOING')"
+                      data-tooltip="Start">
+                <span class="material-icons-round" style="font-size:15px">play_arrow</span>
+              </button>
+              <button class="btn btn-sm btn-outline-warning"
+                      *ngIf="t.status === 'ONGOING'"
+                      (click)="changeStatus(t, 'COMPLETED')"
+                      data-tooltip="Complete">
+                <span class="material-icons-round" style="font-size:15px">check_circle</span>
+              </button>
+              <button class="btn btn-sm btn-outline-danger"
+                      *ngIf="t.status === 'UPCOMING'"
+                      (click)="deleteTournament(t)"
+                      data-tooltip="Delete">
+                <span class="material-icons-round" style="font-size:15px">delete</span>
+              </button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>

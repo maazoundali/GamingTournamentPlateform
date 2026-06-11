@@ -1,0 +1,138 @@
+<footer class="site-footer">
+
+  <!-- Glowing top border line -->
+  <div class="footer-top-line" aria-hidden="true"></div>
+
+  <div class="footer-inner">
+
+    <!-- ── Brand ──────────────────────────────────────── -->
+    <div class="footer-brand">
+      <a routerLink="/" class="footer-logo">
+        <span class="material-icons-round footer-bolt">bolt</span>
+        <span class="logo-text">TournamentHub</span>
+      </a>
+      <p class="footer-tagline">
+        The competitive gaming tournament platform.
+        Build your team, dominate the bracket, and climb the global leaderboard.
+      </p>
+      <!-- Live indicator -->
+      <div class="footer-live">
+        <span class="live-dot"></span>
+        Platform online
+      </div>
+    </div>
+
+    <!-- ── Navigation columns ─────────────────────────── -->
+    <div class="footer-links">
+
+      <div class="footer-col">
+        <h4 class="footer-col__title">Platform</h4>
+        <ul>
+          <li>
+            <a routerLink="/tournaments">
+              <span class="material-icons-round link-icon">emoji_events</span>
+              Tournaments
+            </a>
+          </li>
+          <li>
+            <a routerLink="/tournaments">
+              <span class="material-icons-round link-icon">leaderboard</span>
+              Leaderboard
+            </a>
+          </li>
+          <li>
+            <a routerLink="/tournaments">
+              <span class="material-icons-round link-icon">sports_esports</span>
+              Games
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4 class="footer-col__title">Account</h4>
+        <ul>
+          <li>
+            <a routerLink="/auth/register">
+              <span class="material-icons-round link-icon">person_add</span>
+              Sign Up
+            </a>
+          </li>
+          <li>
+            <a routerLink="/auth/login">
+              <span class="material-icons-round link-icon">login</span>
+              Sign In
+            </a>
+          </li>
+          <li>
+            <a routerLink="/player/dashboard">
+              <span class="material-icons-round link-icon">dashboard</span>
+              Dashboard
+            </a>
+          </li>
+          <li>
+            <a routerLink="/player/profile">
+              <span class="material-icons-round link-icon">manage_accounts</span>
+              Profile
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4 class="footer-col__title">How It Works</h4>
+        <ol class="how-list">
+          <li>
+            <a routerLink="/auth/register">
+              <span class="step-num">01</span>
+              <span class="step-text">
+                <strong>Create an account</strong>
+                <span>Set up your player profile</span>
+              </span>
+            </a>
+          </li>
+          <li>
+            <a routerLink="/tournaments">
+              <span class="step-num">02</span>
+              <span class="step-text">
+                <strong>Find a tournament</strong>
+                <span>Browse open competitions</span>
+              </span>
+            </a>
+          </li>
+          <li>
+            <a routerLink="/tournaments">
+              <span class="step-num">03</span>
+              <span class="step-text">
+                <strong>Build your team</strong>
+                <span>Invite players and register</span>
+              </span>
+            </a>
+          </li>
+          <li>
+            <a routerLink="/tournaments">
+              <span class="step-num">04</span>
+              <span class="step-text">
+                <strong>Compete &amp; climb</strong>
+                <span>Win matches, earn points</span>
+              </span>
+            </a>
+          </li>
+        </ol>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── Bottom bar ──────────────────────────────────── -->
+  <div class="footer-bottom">
+    <span class="footer-copy">
+      &copy; {{ year }} TournamentHub. All rights reserved.
+    </span>
+    <span class="footer-made">
+      <span class="material-icons-round" style="font-size:14px;color:var(--coral)">favorite</span>
+      Made for gamers, by gamers
+    </span>
+  </div>
+
+</footer>

@@ -1,0 +1,134 @@
+<div class="bracket-outer">
+  <div class="bracket-scroll">
+    <div class="bracket">
+
+      <!-- ── One column per round ──────────────────────── -->
+      <ng-container *ngFor="let round of rounds; let ri = index; let isLast = last">
+
+        <!-- Round column -->
+        <div class="round-col">
+          <div class="round-label">{{ round.label }}</div>
+
+          <div class="round-pairs">
+            <div class="bracket-pair"
+                 *ngFor="let pair of round.pairs"
+                 [style.height.px]="slotHeight(ri) * (pair.lower ? 2 : 1)">
+
+              <!-- Upper slot -->
+              <div class="bracket-slot"
+                   [style.height.px]="slotHeight(ri)">
+                <ng-container *ngTemplateOutlet="matchCard; context: { match: pair.upper, ri: ri, isLast: isLast }">
+                </ng-container>
+              </div>
+
+              <!-- Lower slot (may be absent in final round) -->
+              <div class="bracket-slot"
+                   [style.height.px]="slotHeight(ri)"
+                   *ngIf="pair.lower">
+                <ng-container *ngTemplateOutlet="matchCard; context: { match: pair.lower, ri: ri, isLast: isLast }">
+                </ng-container>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+        <!-- Spacer between rounds -->
+        <div class="round-gap" *ngIf="!isLast"></div>
+
+      </ng-container>
+
+      <!-- ── Champion column ───────────────────────────── -->
+      <ng-container *ngIf="champion() as champ">
+        <div class="round-gap champion-gap"></div>
+        <div class="round-col champion-col">
+          <div class="round-label">Champion</div>
+          <div class="champion-card">
+            <span class="material-icons-round trophy-icon">workspace_premium</span>
+            <span class="champion-name">{{ champ }}</span>
+          </div>
+        </div>
+      </ng-container>
+
+    </div>
+  </div>
+</div>
+
+<!-- ── Match card template ──────────────────────────────── -->
+<ng-template #matchCard let-match="match" let-ri="ri" let-isLast="isLast">
+  <div class="match-card"
+       [class.status-scheduled]="match.status === 'SCHEDULED'"
+       [class.status-completed]="match.status === 'COMPLETED'"
+       [class.status-cancelled]="match.status === 'CANCELLED'">
+
+    <!-- Team 1 -->
+    <div class="match-team"
+         [class.is-winner]="isWinner(match, match.team1Id)"
+         [class.is-loser]="isLoser(match, match.team1Id)">
+      <span class="team-name" [title]="match.team1Name">
+        {{ match.team1Name || 'TBD' }}
+      </span>
+      <span class="team-tag" *ngIf="match.team1Tag">[{{ match.team1Tag }}]</span>
+      <span class="team-score" *ngIf="match.status === 'COMPLETED'">
+        {{ match.scoreTeam1 }}
+      </span>
+      <span class="material-icons-round winner-icon" *ngIf="isWinner(match, match.team1Id)">
+        emoji_events
+      </span>
+    </div>
+
+    <!-- Separator -->
+    <div class="match-sep">
+      <span class="vs-text" *ngIf="match.status !== 'COMPLETED'">VS</span>
+      <span class="score-text" *ngIf="match.status === 'COMPLETED'">
+        {{ match.scoreTeam1 }} — {{ match.scoreTeam2 }}
+      </span>
+    </div>
+
+    <!-- Team 2 -->
+    <div class="match-team"
+         [class.is-winner]="isWinner(match, match.team2Id)"
+         [class.is-loser]="isLoser(match, match.team2Id)">
+      <span class="team-name" [title]="match.team2Name">
+        {{ match.team2Name || 'TBD' }}
+      </span>
+      <span class="team-tag" *ngIf="match.team2Tag">[{{ match.team2Tag }}]</span>
+      <span class="team-score" *ngIf="match.status === 'COMPLETED'">
+        {{ match.scoreTeam2 }}
+      </span>
+      <span class="material-icons-round winner-icon" *ngIf="isWinner(match, match.team2Id)">
+        emoji_events
+      </span>
+    </div>
+
+    <!-- Admin result form (inline, only for scheduled matches) -->
+    <div class="result-form"
+         *ngIf="isAdmin && match.status === 'SCHEDULED' && resultForms[match.id]">
+      <div class="result-row">
+        <input type="number" min="0" class="form-control score-input"
+               [(ngModel)]="resultForms[match.id].scoreTeam1"
+               [placeholder]="match.team1Name">
+        <span class="result-vs">vs</span>
+        <input type="number" min="0" class="form-control score-input"
+               [(ngModel)]="resultForms[match.id].scoreTeam2"
+               [placeholder]="match.team2Name">
+      </div>
+
+      <div class="result-tiebreak" *ngIf="isDraw(resultForms[match.id])">
+        <label class="form-label">Draw — pick winner:</label>
+        <select class="form-select form-select-sm"
+                [(ngModel)]="resultForms[match.id].winnerTeamId">
+          <option [ngValue]="match.team1Id">{{ match.team1Name }}</option>
+          <option [ngValue]="match.team2Id">{{ match.team2Name }}</option>
+        </select>
+      </div>
+
+      <button class="btn btn-success btn-sm result-btn"
+              (click)="onSubmit(match.id)">
+        <span class="material-icons-round" style="font-size:14px">check</span>
+        Submit
+      </button>
+    </div>
+
+  </div>
+</ng-template>

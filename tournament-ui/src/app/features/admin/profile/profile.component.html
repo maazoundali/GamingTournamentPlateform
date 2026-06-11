@@ -1,0 +1,207 @@
+<div class="page-wrapper">
+
+  <div class="admin-profile-layout">
+
+    <!-- Left Panel -->
+    <div class="left-panel">
+      <div class="admin-card">
+        <div class="admin-avatar">
+          {{ currentUsername.charAt(0).toUpperCase() }}
+        </div>
+        <h2>{{ currentUsername }}</h2>
+        <span class="admin-badge">⚙️ ADMINISTRATOR</span>
+        <p class="admin-email text-muted">{{ currentEmail }}</p>
+      </div>
+
+      <div class="section-nav">
+        <button class="section-nav-btn"
+                [class.active]="activeSection === 'password'"
+                (click)="setSection('password')">
+          <span>🔐</span> Change Password
+        </button>
+        <button class="section-nav-btn"
+                [class.active]="activeSection === 'email'"
+                (click)="setSection('email')">
+          <span>📧</span> Change Email
+        </button>
+      </div>
+
+      <a routerLink="/admin/dashboard"
+         class="btn btn-outline-secondary w-100 mt-3">
+        ← Back to Dashboard
+      </a>
+    </div>
+
+    <!-- Right Panel -->
+    <div class="right-panel">
+
+      <!-- Messages -->
+      <div class="alert alert-success alert-dismissible"
+           *ngIf="successMsg">
+        {{ successMsg }}
+        <button type="button" class="btn-close"
+                (click)="clearMessages()"></button>
+      </div>
+      <div class="alert alert-danger alert-dismissible"
+           *ngIf="error">
+        ⚠️ {{ error }}
+        <button type="button" class="btn-close"
+                (click)="clearMessages()"></button>
+      </div>
+      <!-- Reset Password Panel -->
+        <div class="reset-panel" *ngIf="resetingPlayerId">
+        <div class="reset-panel-header">
+            <h4>🔑 Reset Password for <strong>{{ resetingPlayerName }}</strong></h4>
+    <button class="btn btn-sm btn-outline-secondary"
+            (click)="closeResetForm()">✕</button>
+  </div>
+  <form [formGroup]="resetForm"
+        (ngSubmit)="submitResetPassword()"
+        class="reset-form-row">
+    <input type="text"
+           class="form-control"
+           formControlName="newPassword"
+           placeholder="New password (min. 6 characters)">
+    <button type="submit"
+            class="btn btn-primary"
+            [disabled]="resetForm.invalid">
+      Set Password
+    </button>
+    <button type="button"
+            class="btn btn-secondary"
+            (click)="closeResetForm()">
+      Cancel
+    </button>
+  </form>
+</div>
+
+      <!-- Change Password -->
+      <div class="form-card" *ngIf="activeSection === 'password'">
+        <div class="form-card-header">
+          <h3>🔐 Change Password</h3>
+          <p class="text-muted">
+            Use a strong password with uppercase, numbers and symbols
+          </p>
+        </div>
+
+        <form [formGroup]="passwordForm"
+              (ngSubmit)="onChangePassword()">
+
+          <div class="mb-3">
+            <label class="form-label">Current Password</label>
+            <div class="input-group">
+              <input [type]="showCurrentPw ? 'text' : 'password'"
+                     class="form-control"
+                     formControlName="currentPassword">
+              <button class="btn btn-outline-secondary" type="button"
+                      (click)="showCurrentPw = !showCurrentPw">
+                {{ showCurrentPw ? '🙈' : '👁️' }}
+              </button>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">New Password</label>
+            <div class="input-group">
+              <input [type]="showNewPw ? 'text' : 'password'"
+                     class="form-control"
+                     formControlName="newPassword"
+                     placeholder="Min. 6 characters">
+              <button class="btn btn-outline-secondary" type="button"
+                      (click)="showNewPw = !showNewPw">
+                {{ showNewPw ? '🙈' : '👁️' }}
+              </button>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Confirm New Password</label>
+            <div class="input-group">
+              <input [type]="showConfirmPw ? 'text' : 'password'"
+                     class="form-control"
+                     formControlName="confirmPassword">
+              <button class="btn btn-outline-secondary" type="button"
+                      (click)="showConfirmPw = !showConfirmPw">
+                {{ showConfirmPw ? '🙈' : '👁️' }}
+              </button>
+            </div>
+          </div>
+
+          <!-- Strength meter -->
+          <div class="password-strength mb-4"
+               *ngIf="passwordForm.get('newPassword')?.value">
+            <div class="strength-bar">
+              <div class="strength-fill"
+                   [style.width.%]="getPasswordStrength(
+                     passwordForm.get('newPassword')?.value
+                   ).percent"
+                   [ngClass]="getPasswordStrength(
+                     passwordForm.get('newPassword')?.value
+                   ).class">
+              </div>
+            </div>
+            <span class="strength-label"
+                  [ngClass]="getPasswordStrength(
+                    passwordForm.get('newPassword')?.value
+                  ).class">
+              {{ getPasswordStrength(
+                   passwordForm.get('newPassword')?.value
+                 ).label }}
+            </span>
+          </div>
+
+          <button type="submit" class="btn btn-primary w-100"
+                  [disabled]="savingPassword || passwordForm.invalid">
+            <span *ngIf="savingPassword" class="btn-spinner"></span>
+            {{ savingPassword ? 'Saving...' : '🔐 Change Password' }}
+          </button>
+        </form>
+      </div>
+
+      <!-- Change Email -->
+      <div class="form-card" *ngIf="activeSection === 'email'">
+        <div class="form-card-header">
+          <h3>📧 Change Email</h3>
+          <p class="text-muted">
+            Current: <strong class="text-cyan">{{ currentEmail }}</strong>
+          </p>
+        </div>
+
+        <div class="info-box mb-4">
+          ℹ️ After changing your email you will be
+          <strong>logged out automatically</strong>.
+        </div>
+
+        <form [formGroup]="emailForm" (ngSubmit)="onChangeEmail()">
+
+          <div class="mb-3">
+            <label class="form-label">New Email Address</label>
+            <input type="email" class="form-control"
+                   formControlName="newEmail"
+                   placeholder="new@email.com">
+          </div>
+
+          <div class="mb-4">
+            <label class="form-label">Confirm with Password</label>
+            <div class="input-group">
+              <input [type]="showEmailPw ? 'text' : 'password'"
+                     class="form-control"
+                     formControlName="password">
+              <button class="btn btn-outline-secondary" type="button"
+                      (click)="showEmailPw = !showEmailPw">
+                {{ showEmailPw ? '🙈' : '👁️' }}
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary w-100"
+                  [disabled]="savingEmail || emailForm.invalid">
+            <span *ngIf="savingEmail" class="btn-spinner"></span>
+            {{ savingEmail ? 'Saving...' : '📧 Change Email' }}
+          </button>
+        </form>
+      </div>
+
+    </div>
+  </div>
+</div>

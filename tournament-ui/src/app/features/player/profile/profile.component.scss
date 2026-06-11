@@ -1,0 +1,356 @@
+// ── Layout ─────────────────────────────────────────────
+.profile-layout {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 2rem;
+  align-items: start;
+
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+// ── Left Panel ─────────────────────────────────────────
+.left-panel {
+  position: sticky;
+  top: 80px;
+}
+
+.avatar-section {
+  background: linear-gradient(135deg, var(--dark-1), var(--dark-2));
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 2rem 1.5rem;
+  text-align: center;
+  margin-bottom: 1rem;
+}
+
+// ── Avatar ─────────────────────────────────────────────
+.avatar-container {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  margin: 0 auto 1rem;
+  overflow: hidden;
+  border: 3px solid var(--cyan);
+  box-shadow: 0 0 20px var(--cyan-glow);
+  background: linear-gradient(135deg, var(--purple), var(--cyan));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;      // ← fills circle without zoom
+    object-position: center;
+    display: block;
+  }
+}
+
+.avatar-initials {
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: #fff;
+  font-family: var(--font-display);
+  line-height: 1;
+}
+
+.player-nickname {
+  font-size: 1.4rem;
+  font-weight: 700;
+  margin-bottom: 0.25rem;
+}
+
+.player-username {
+  font-size: 0.9rem;
+  margin-bottom: 0.5rem;
+}
+
+.player-country {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+// ── Stats Panel ────────────────────────────────────────
+.stats-panel {
+  background: var(--dark-3);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1rem;
+  margin-bottom: 1rem;
+}
+
+.stat-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.85rem;
+
+  &:last-child { border-bottom: none; }
+}
+
+.stat-label { color: var(--text-secondary); }
+
+.stat-value {
+  font-weight: 600;
+  color: #fff;
+
+  &.accent { color: var(--purple); }
+
+  &.email {
+    font-size: 0.78rem;
+    word-break: break-all;
+    text-align: right;
+    max-width: 140px;
+    color: var(--text-secondary);
+  }
+}
+
+// ── Right Panel ────────────────────────────────────────
+.right-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.form-card {
+  background: var(--dark-3);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 2rem;
+}
+
+.form-card-header {
+  margin-bottom: 1.75rem;
+
+  h3 {
+    font-size: 1.3rem;
+    font-weight: 700;
+    margin-bottom: 0.25rem;
+  }
+}
+
+.form-label {
+  color: var(--text-secondary);
+  font-weight: 500;
+  margin-bottom: 0.4rem;
+}
+
+.required { color: var(--coral); margin-left: 2px; }
+
+.form-hint {
+  font-size: 0.78rem;
+  color: var(--text-dim);
+  margin-top: 0.35rem;
+}
+
+// ── Avatar Input Row ───────────────────────────────────
+.avatar-input-row {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.avatar-thumb-wrap {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  overflow: hidden;
+  flex-shrink: 0;
+  border: 2px solid var(--border);
+}
+
+.avatar-thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.avatar-thumb-placeholder {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, var(--cyan), var(--purple));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  color: #fff;
+  font-size: 1.1rem;
+}
+
+// ── Read-only Section ──────────────────────────────────
+.readonly-section {
+  background: var(--dark-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.readonly-label {
+  font-size: 0.75rem;
+  color: var(--text-dim);
+  margin-bottom: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.readonly-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.readonly-field {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+
+  .readonly-key { color: var(--text-secondary); }
+  .readonly-val { color: var(--text-secondary); font-weight: 500; }
+}
+
+// ── Submit Button ──────────────────────────────────────
+.btn-primary {
+  padding: 0.75rem;
+  font-weight: 600;
+  border-radius: 8px;
+  background: linear-gradient(135deg, var(--cyan), var(--purple));
+  border: none;
+  transition: all 0.2s;
+
+  &:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 15px var(--purple-glow);
+  }
+
+  &:disabled { opacity: 0.6; cursor: not-allowed; }
+}
+
+// ── Danger Zone ────────────────────────────────────────
+.danger-zone {
+  background: rgba(183, 28, 28, 0.05);
+  border: 1px solid rgba(183, 28, 28, 0.2);
+  border-radius: 12px;
+  padding: 1.25rem 1.5rem;
+
+  h4 {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--coral);
+    margin-bottom: 0.5rem;
+  }
+
+  p { font-size: 0.85rem; margin: 0; }
+}
+
+// ── Loading ────────────────────────────────────────────
+.loading-state {
+  text-align: center;
+  padding: 4rem;
+  color: var(--text-secondary);
+  p { margin-top: 1rem; }
+}
+
+// ── Section Nav ────────────────────────────────────────
+.section-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-bottom: 1rem;
+}
+
+.section-nav-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.625rem 1rem;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text-secondary);
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: left;
+
+  .nav-icon { font-size: 1rem; }
+
+  &:hover {
+    border-color: var(--cyan-border);
+    color: var(--cyan);
+    background: var(--cyan-glow);
+  }
+
+  &.active {
+    border-color: var(--cyan);
+    color: var(--cyan);
+    background: var(--cyan-glow);
+    box-shadow: 0 0 12px var(--cyan-glow);
+  }
+}
+
+// ── Info Box ───────────────────────────────────────────
+.info-box {
+  background: rgba(0, 245, 255, 0.06);
+  border: 1px solid var(--cyan-border);
+  border-radius: 6px;
+  padding: 0.75rem 1rem;
+  font-size: 0.825rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+// ── Password Strength ──────────────────────────────────
+.password-strength {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.strength-bar {
+  flex: 1;
+  height: 4px;
+  background: var(--dark-5);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.strength-fill {
+  height: 100%;
+  border-radius: 2px;
+  transition: width 0.3s, background 0.3s;
+
+  &.weak        { background: var(--coral); }
+  &.fair        { background: var(--strength-fair); }
+  &.good        { background: var(--strength-good); }
+  &.strong      { background: var(--strength-strong); }
+  &.very-strong { background: var(--green);
+                  box-shadow: 0 0 8px var(--green-glow); }
+}
+
+.strength-label {
+  font-family: var(--font-display);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+
+  &.weak        { color: var(--coral); }
+  &.fair        { color: var(--strength-fair); }
+  &.good        { color: var(--strength-good); }
+  &.strong      { color: var(--strength-strong); }
+  &.very-strong { color: var(--green); }
+}
+
+.text-cyan { color: var(--cyan) !important; }

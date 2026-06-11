@@ -1,0 +1,454 @@
+<div class="page-wrapper">
+
+  <app-loading-spinner *ngIf="loading" />
+
+  <div class="alert alert-danger" *ngIf="error">⚠️ {{ error }}</div>
+
+  <ng-container *ngIf="!loading && player">
+
+    <!-- Messages -->
+    <div class="alert alert-success alert-dismissible" *ngIf="actionMsg">
+      ✅ {{ actionMsg }}
+      <button type="button" class="btn-close"
+              (click)="clearMessages()"></button>
+    </div>
+    <div class="alert alert-danger alert-dismissible" *ngIf="actionError">
+      ⚠️ {{ actionError }}
+      <button type="button" class="btn-close"
+              (click)="clearMessages()"></button>
+    </div>
+
+    <!-- Profile Header -->
+    <div class="profile-header">
+      <div class="avatar">
+        <img *ngIf="player.avatarUrl"
+             [src]="player.avatarUrl"
+             [alt]="player.nickname"
+             (error)="player.avatarUrl = ''">
+        <span *ngIf="!player.avatarUrl">
+          {{ player.nickname.charAt(0).toUpperCase() }}
+        </span>
+      </div>
+      <div class="profile-info">
+        <h1>{{ player.nickname }}</h1>
+        <p class="text-muted">@{{ player.username }}</p>
+        <div class="profile-tags">
+          <span class="tag" *ngIf="player.country">
+            🌍 {{ player.country }}
+          </span>
+          <span class="tag" *ngIf="player.age">
+            🎂 {{ player.age }} yrs
+          </span>
+          <span class="tag" *ngIf="player.gender">
+            {{ player.gender }}
+          </span>
+          <span class="tag score-tag">⭐ {{ player.globalScore }} pts</span>
+          <span class="tag rank-tag">
+            🏅 Rank #{{ player.globalRank || '—' }}
+          </span>
+        </div>
+      </div>
+      <div class="profile-actions">
+        <a routerLink="/tournaments" class="btn btn-primary">
+          🏆 Browse Tournaments
+        </a>
+      </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="quick-stats">
+      <div class="stat-card">
+        <span class="stat-number">{{ myTournaments.length }}</span>
+        <span class="stat-label">Tournaments</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-number">{{ myTeams.length }}</span>
+        <span class="stat-label">Teams</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-number">{{ myMatches.length }}</span>
+        <span class="stat-label">Matches</span>
+      </div>
+      <div class="stat-card"
+           [class.highlight]="invitations.length > 0">
+        <span class="stat-number">{{ invitations.length }}</span>
+        <span class="stat-label">Invitations</span>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs-nav">
+      <button class="tab-btn"
+              [class.active]="activeTab === 'overview'"
+              (click)="setTab('overview')">
+        📊 Overview
+      </button>
+      <button class="tab-btn"
+              [class.active]="activeTab === 'teams'"
+              (click)="setTab('teams')">
+        👥 My Teams
+        <span class="tab-count">{{ myTeams.length }}</span>
+      </button>
+      <button class="tab-btn"
+              [class.active]="activeTab === 'matches'"
+              (click)="setTab('matches')">
+        ⚔️ Matches
+        <span class="tab-count">{{ myMatches.length }}</span>
+      </button>
+      <button class="tab-btn"
+              [class.active]="activeTab === 'invitations'"
+              (click)="setTab('invitations')">
+        📩 Invitations
+        <span class="tab-count"
+              [class.has-items]="invitations.length > 0">
+          {{ invitations.length }}
+        </span>
+      </button>
+      <button class="tab-btn"
+              [class.active]="activeTab === 'tournaments'"
+              (click)="setTab('tournaments')">
+        🏆 Tournaments
+        <span class="tab-count">{{ myTournaments.length }}</span>
+      </button>
+    </div>
+
+    <!-- ── Overview Tab ──────────────────────────────── -->
+    <div class="tab-content" *ngIf="activeTab === 'overview'">
+
+      <!-- Active Teams Preview -->
+      <div class="section" *ngIf="activeTeams.length > 0">
+        <h3 class="section-title">👥 Active Teams</h3>
+        <div class="teams-preview-grid">
+          <div class="team-preview-card"
+               *ngFor="let team of activeTeams"
+               [routerLink]="['/teams', team.id]"
+               [ngClass]="getTeamStatusColor(team.status)">
+
+            <div class="team-preview-top">
+              <div class="team-preview-name">
+                <span class="t-name">{{ team.name }}</span>
+                <span class="t-tag" *ngIf="team.tag">
+                  [{{ team.tag }}]
+                </span>
+              </div>
+              <span class="team-status-pill"
+                    [ngClass]="getTeamStatusColor(team.status)">
+                {{ team.status }}
+              </span>
+            </div>
+
+            <div class="team-preview-tournament">
+              🏆 {{ team.tournamentName }}
+            </div>
+
+            <div class="team-preview-members">
+              <div class="member-avatars">
+                <div class="mini-avatar"
+                     *ngFor="let m of team.members.slice(0, 5)"
+                     [class.accepted]="m.invitationStatus === 'ACCEPTED'"
+                     [class.pending]="m.invitationStatus === 'PENDING'"
+                     [title]="m.username + ' (' + m.invitationStatus + ')'">
+                  {{ m.username.charAt(0).toUpperCase() }}
+                </div>
+              </div>
+              <span class="members-count">
+                {{ team.acceptedMemberCount }} members
+              </span>
+            </div>
+
+            <div class="captain-row" *ngIf="team.captainId === authService.getCurrentUserId()">
+              👑 You are the captain
+            </div>
+
+            <div class="view-team-link">View Team →</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Upcoming Matches -->
+      <div class="section">
+        <h3 class="section-title">⚔️ Upcoming Matches</h3>
+        <div class="empty-state-sm" *ngIf="getUpcomingMatches().length === 0">
+          No upcoming matches.
+        </div>
+        <div class="match-list">
+          <div class="match-item"
+               *ngFor="let match of getUpcomingMatches()">
+            <div class="match-tournament">
+              {{ match.tournamentName }} — Round {{ match.round }}
+            </div>
+            <div class="match-versus">
+              <span class="team-name">{{ match.team1Name }}</span>
+              <span class="vs">VS</span>
+              <span class="team-name">{{ match.team2Name }}</span>
+            </div>
+            <span class="match-status scheduled">SCHEDULED</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pending Invitations Preview -->
+      <div class="section" *ngIf="invitations.length > 0">
+        <h3 class="section-title">
+          📩 Pending Invitations
+          <span class="invitation-badge">{{ invitations.length }}</span>
+        </h3>
+        <div class="invitation-preview"
+             *ngFor="let inv of invitations">
+          <div class="inv-info">
+            <strong>{{ inv.name }}</strong>
+            <span class="text-muted ms-2">{{ inv.tournamentName }}</span>
+          </div>
+          <div class="inv-actions">
+            <button class="btn btn-success btn-sm"
+                    (click)="acceptInvitation(inv.id)">
+              ✅ Accept
+            </button>
+            <button class="btn btn-outline-danger btn-sm"
+                    (click)="declineInvitation(inv.id)">
+              ❌ Decline
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ── My Teams Tab ──────────────────────────────── -->
+    <div class="tab-content" *ngIf="activeTab === 'teams'">
+
+      <div class="empty-state-sm" *ngIf="myTeams.length === 0">
+        You haven't joined any teams yet.
+        <a routerLink="/tournaments" class="link-accent">
+          Browse tournaments →
+        </a>
+      </div>
+
+      <!-- Active Teams -->
+      <ng-container *ngIf="activeTeams.length > 0">
+        <h4 class="subsection-title">
+          <span class="material-icons-round" style="font-size:18px;vertical-align:middle;margin-right:6px">groups</span>
+          Active Teams
+        </h4>
+        <div class="teams-full-grid">
+          <ng-container *ngTemplateOutlet="teamCard; context: { teams: activeTeams }" />
+        </div>
+      </ng-container>
+
+      <!-- Past Teams -->
+      <ng-container *ngIf="pastTeams.length > 0">
+        <h4 class="subsection-title past-section-title" [style.marginTop]="activeTeams.length > 0 ? '2rem' : '0'">
+          <span class="material-icons-round" style="font-size:18px;vertical-align:middle;margin-right:6px">history</span>
+          Past Teams
+        </h4>
+        <div class="teams-full-grid past-teams-grid">
+          <ng-container *ngTemplateOutlet="teamCard; context: { teams: pastTeams }" />
+        </div>
+      </ng-container>
+
+    </div>
+
+    <!-- Reusable team card template -->
+    <ng-template #teamCard let-teams="teams">
+      <div class="team-full-card"
+           *ngFor="let team of teams"
+           [ngClass]="getTeamStatusColor(team.status)">
+
+        <!-- Card Header -->
+        <div class="team-full-header">
+          <div>
+            <div class="team-full-name">
+              {{ team.name }}
+              <span class="t-tag" *ngIf="team.tag">[{{ team.tag }}]</span>
+            </div>
+            <div class="team-tournament-ref">
+              <span class="material-icons-round" style="font-size:14px;vertical-align:middle">emoji_events</span>
+              {{ team.tournamentName }}
+            </div>
+          </div>
+          <span class="team-status-pill"
+                [ngClass]="getTeamStatusColor(team.status)">
+            {{ team.status }}
+          </span>
+        </div>
+
+        <!-- Captain badge -->
+        <div class="captain-badge"
+             *ngIf="team.captainId === authService.getCurrentUserId()">
+          <span class="material-icons-round" style="font-size:14px">military_tech</span>
+          You are the Captain
+        </div>
+
+        <!-- Members -->
+        <div class="team-members-section">
+          <div class="members-header">
+            Roster
+            <span class="roster-count">
+              {{ team.acceptedMemberCount }} accepted
+            </span>
+          </div>
+          <div class="members-list">
+            <div class="member-entry"
+                 *ngFor="let m of team.members">
+              <div class="member-left-row">
+                <div class="member-mini-avatar"
+                     [class.is-captain]="m.role === 'CAPTAIN'">
+                  {{ m.username.charAt(0).toUpperCase() }}
+                </div>
+                <div class="member-details">
+                  <span class="member-nick">{{ m.username }}</span>
+                  <span class="member-subnick text-muted" style="font-size:0.7rem;display:block">{{ m.nickname }}</span>
+                  <span class="member-country text-muted"
+                        *ngIf="m.country">
+                    {{ m.country }}
+                  </span>
+                </div>
+              </div>
+              <div class="member-right-row">
+                <span class="role-chip-sm"
+                      [class.captain-chip]="m.role === 'CAPTAIN'">
+                  {{ m.role === 'CAPTAIN' ? 'Captain' : 'Member' }}
+                </span>
+                <span class="invite-chip"
+                      [class.accepted]="m.invitationStatus === 'ACCEPTED'"
+                      [class.pending]="m.invitationStatus === 'PENDING'"
+                      [class.declined]="m.invitationStatus === 'DECLINED'">
+                  {{ m.invitationStatus }}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="team-full-footer">
+          <a [routerLink]="['/teams', team.id]"
+             class="btn btn-sm btn-outline-secondary">
+            View Team →
+          </a>
+          <a [routerLink]="['/tournaments', team.tournamentId]"
+             class="btn btn-sm btn-outline-secondary">
+            View Tournament →
+          </a>
+        </div>
+
+      </div>
+    </ng-template>
+
+    <!-- ── Matches Tab ───────────────────────────────── -->
+    <div class="tab-content" *ngIf="activeTab === 'matches'">
+      <div class="empty-state-sm" *ngIf="myMatches.length === 0">
+        No matches yet.
+      </div>
+
+      <div *ngIf="getUpcomingMatches().length > 0">
+        <h4 class="subsection-title">🔜 Scheduled</h4>
+        <div class="match-item"
+             *ngFor="let match of getUpcomingMatches()">
+          <div class="match-meta">
+            <span class="tournament-ref">{{ match.tournamentName }}</span>
+            <span class="round-ref">Round {{ match.round }}</span>
+          </div>
+          <div class="match-versus">
+            <span class="team-name">{{ match.team1Name }}</span>
+            <span class="vs">VS</span>
+            <span class="team-name">{{ match.team2Name }}</span>
+          </div>
+          <span class="match-status scheduled">SCHEDULED</span>
+        </div>
+      </div>
+
+      <div *ngIf="getCompletedMatches().length > 0">
+        <h4 class="subsection-title">✅ Completed</h4>
+        <div class="match-item completed"
+             *ngFor="let match of getCompletedMatches()">
+          <div class="match-meta">
+            <span class="tournament-ref">{{ match.tournamentName }}</span>
+            <span class="round-ref">Round {{ match.round }}</span>
+          </div>
+          <div class="match-versus">
+            <span class="team-name"
+                  [class.winner-team]="match.winnerTeamId === match.team1Id">
+              {{ match.team1Name }}
+            </span>
+            <span class="score-display">
+              {{ match.scoreTeam1 }} — {{ match.scoreTeam2 }}
+            </span>
+            <span class="team-name"
+                  [class.winner-team]="match.winnerTeamId === match.team2Id">
+              {{ match.team2Name }}
+            </span>
+          </div>
+          <span class="winner-label" *ngIf="match.winnerTeamName">
+            🏆 {{ match.winnerTeamName }}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Invitations Tab ───────────────────────────── -->
+    <div class="tab-content" *ngIf="activeTab === 'invitations'">
+      <div class="empty-state-sm" *ngIf="invitations.length === 0">
+        📭 No pending invitations.
+      </div>
+      <div class="invitations-list">
+        <div class="invitation-card" *ngFor="let inv of invitations">
+          <div class="inv-header">
+            <div>
+              <h4 class="inv-team-name">{{ inv.name }}</h4>
+              <p class="text-muted inv-tournament">
+                🏆 {{ inv.tournamentName }}
+              </p>
+            </div>
+            <span class="inv-captain">👑 {{ inv.captainNickname }}</span>
+          </div>
+          <div class="inv-members">
+            <span class="member-chip" *ngFor="let m of inv.members">
+              {{ m.username }}
+              <span class="text-muted">({{ m.invitationStatus }})</span>
+            </span>
+          </div>
+          <div class="inv-actions">
+            <button class="btn btn-success"
+                    (click)="acceptInvitation(inv.id)">
+              ✅ Accept
+            </button>
+            <button class="btn btn-outline-danger"
+                    (click)="declineInvitation(inv.id)">
+              ❌ Decline
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Tournaments Tab ───────────────────────────── -->
+    <div class="tab-content" *ngIf="activeTab === 'tournaments'">
+      <div class="empty-state-sm" *ngIf="myTournaments.length === 0">
+        No tournaments yet.
+        <a routerLink="/tournaments" class="link-accent">Browse →</a>
+      </div>
+      <div class="tournaments-list">
+        <div class="tournament-item"
+             *ngFor="let t of myTournaments"
+             [routerLink]="['/tournaments', t.id]">
+          <div class="t-info">
+            <span class="t-name">{{ t.name }}</span>
+            <span class="t-game text-muted">🎮 {{ t.gameName }}</span>
+          </div>
+          <div class="t-meta">
+            <span class="format-tag-sm">
+              {{ t.format }} · {{ t.teamSize }}v{{ t.teamSize }}
+            </span>
+            <span class="status-badge-sm"
+                  [ngClass]="getStatusClass(t.status)">
+              {{ t.status }}
+            </span>
+          </div>
+          <span class="view-arrow">→</span>
+        </div>
+      </div>
+    </div>
+
+  </ng-container>
+</div>

@@ -1,0 +1,141 @@
+<div class="page-wrapper">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <h1>🎮 Manage Games</h1>
+      <p class="text-muted">Add and manage the game catalog</p>
+    </div>
+    <button class="btn btn-primary" (click)="openCreate()">
+      + Add Game
+    </button>
+  </div>
+
+  <!-- Messages -->
+  <div class="alert alert-success alert-dismissible" *ngIf="actionMsg">
+    ✅ {{ actionMsg }}
+    <button type="button" class="btn-close"
+            (click)="clearMessages()"></button>
+  </div>
+  <div class="alert alert-danger alert-dismissible" *ngIf="actionError">
+    ⚠️ {{ actionError }}
+    <button type="button" class="btn-close"
+            (click)="clearMessages()"></button>
+  </div>
+
+  <!-- Form Panel -->
+  <div class="form-panel" *ngIf="showForm">
+    <h3>{{ editingGame ? 'Edit Game' : 'Add New Game' }}</h3>
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()">
+      <div class="row g-3">
+
+        <div class="col-md-6">
+          <label class="form-label">
+            Name <span class="required">*</span>
+          </label>
+          <input type="text" class="form-control"
+                 formControlName="name"
+                 [class.is-invalid]="name.invalid && name.touched">
+          <div class="invalid-feedback">Name is required.</div>
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label">Genre</label>
+          <input type="text" class="form-control"
+                 formControlName="genre"
+                 placeholder="e.g. MOBA, FPS, Battle Royale">
+        </div>
+
+        <div class="col-12">
+          <label class="form-label">Description</label>
+          <textarea class="form-control" rows="3"
+                    formControlName="description"
+                    placeholder="Brief description..."></textarea>
+        </div>
+
+        <div class="col-12">
+          <label class="form-label">Cover Image URL</label>
+          <input type="text" class="form-control"
+                 formControlName="coverUrl"
+                 placeholder="https://...">
+        </div>
+
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">
+          {{ editingGame ? '💾 Save Changes' : '+ Create Game' }}
+        </button>
+        <button type="button"
+                class="btn btn-secondary"
+                (click)="closeForm()">
+          Cancel
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <app-loading-spinner *ngIf="loading" />
+
+  <!-- Games Table -->
+  <div class="table-card" *ngIf="!loading">
+
+    <div class="empty-state-sm" *ngIf="games.length === 0">
+      No games yet. Add your first game!
+    </div>
+
+    <table class="table" *ngIf="games.length > 0">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Name</th>
+          <th>Genre</th>
+          <th>Tournaments</th>
+          <th>Created</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let game of games">
+          <td class="text-muted">{{ game.id }}</td>
+          <td>
+            <div class="game-name-cell">
+              <img *ngIf="game.coverUrl"
+                   [src]="game.coverUrl"
+                   class="game-thumb"
+                   [alt]="game.name"
+                   onerror="this.style.display='none'">
+              <strong>{{ game.name }}</strong>
+            </div>
+          </td>
+          <td>
+            <span class="genre-badge" *ngIf="game.genre">
+              {{ game.genre }}
+            </span>
+            <span class="text-muted" *ngIf="!game.genre">—</span>
+          </td>
+          <td>{{ game.tournamentCount }}</td>
+          <td class="text-muted">
+            {{ game.createdAt | date:'mediumDate' }}
+          </td>
+          <td>
+            <div class="action-btns">
+              <button class="btn btn-sm btn-outline-primary"
+                      (click)="openEdit(game)"
+                      data-tooltip="Edit game">
+                <span class="material-icons-round" style="font-size:15px">edit</span>
+              </button>
+              <button class="btn btn-sm btn-outline-danger"
+                      (click)="deleteGame(game)"
+                      data-tooltip="Delete game">
+                <span class="material-icons-round" style="font-size:15px">delete</span>
+              </button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>

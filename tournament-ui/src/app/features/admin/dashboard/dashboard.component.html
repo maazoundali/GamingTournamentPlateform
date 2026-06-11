@@ -1,0 +1,201 @@
+<div class="page-wrapper">
+
+  <!-- Header -->
+  <div class="dash-header">
+    <div>
+      <div class="dash-label">
+        <span class="material-icons-round" style="font-size:14px">admin_panel_settings</span>
+        Admin Panel
+      </div>
+      <h1>Dashboard</h1>
+      <p class="text-muted">Platform overview and quick actions</p>
+    </div>
+    <div class="header-actions">
+      <a routerLink="/admin/tournaments" class="btn btn-primary">
+        <span class="material-icons-round" style="font-size:16px">add</span>
+        New Tournament
+      </a>
+    </div>
+  </div>
+
+  <app-loading-spinner *ngIf="loading" />
+  <div class="alert alert-danger" *ngIf="error">
+    <span class="material-icons-round">warning</span> {{ error }}
+  </div>
+
+  <ng-container *ngIf="!loading && stats">
+
+    <!-- ── Stat Cards ─────────────────────────────────── -->
+    <div class="stats-grid">
+
+      <div class="stat-card players">
+        <div class="stat-top">
+          <span class="material-icons-round stat-icon">group</span>
+          <a routerLink="/admin/players" class="stat-link">Manage</a>
+        </div>
+        <span class="stat-number">{{ displayStats.totalPlayers }}</span>
+        <span class="stat-label">Total Players</span>
+      </div>
+
+      <div class="stat-card tournaments">
+        <div class="stat-top">
+          <span class="material-icons-round stat-icon">emoji_events</span>
+          <a routerLink="/admin/tournaments" class="stat-link">Manage</a>
+        </div>
+        <span class="stat-number">{{ displayStats.totalTournaments }}</span>
+        <span class="stat-label">Tournaments</span>
+      </div>
+
+      <div class="stat-card active">
+        <div class="stat-top">
+          <span class="material-icons-round stat-icon">local_fire_department</span>
+        </div>
+        <span class="stat-number">{{ displayStats.activeTournaments }}</span>
+        <span class="stat-label">Active Now</span>
+      </div>
+
+      <div class="stat-card upcoming">
+        <div class="stat-top">
+          <span class="material-icons-round stat-icon">schedule</span>
+        </div>
+        <span class="stat-number">{{ displayStats.upcomingTournaments }}</span>
+        <span class="stat-label">Upcoming</span>
+      </div>
+
+      <div class="stat-card completed">
+        <div class="stat-top">
+          <span class="material-icons-round stat-icon">check_circle</span>
+        </div>
+        <span class="stat-number">{{ displayStats.completedTournaments }}</span>
+        <span class="stat-label">Completed</span>
+      </div>
+
+      <div class="stat-card matches">
+        <div class="stat-top">
+          <span class="material-icons-round stat-icon">sports_martial_arts</span>
+        </div>
+        <span class="stat-number">{{ displayStats.totalMatchesPlayed }}</span>
+        <span class="stat-label">Matches Played</span>
+      </div>
+
+      <div class="stat-card scheduled">
+        <div class="stat-top">
+          <span class="material-icons-round stat-icon">calendar_today</span>
+        </div>
+        <span class="stat-number">{{ displayStats.scheduledMatches }}</span>
+        <span class="stat-label">Scheduled</span>
+      </div>
+
+    </div>
+
+    <!-- ── Charts Row ─────────────────────────────────── -->
+    <div class="charts-row">
+
+      <div class="chart-card chart-card--donut">
+        <div class="chart-card-header">
+          <span class="chart-title">Tournament Status</span>
+          <span class="chart-subtitle">{{ getTournamentTotal() }} total</span>
+        </div>
+        <div class="chart-canvas-wrap">
+          <canvas id="tournamentChart"></canvas>
+          <div class="donut-center">
+            <span class="donut-number">{{ getTournamentTotal() }}</span>
+            <span class="donut-label">Tournaments</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="chart-card chart-card--bar">
+        <div class="chart-card-header">
+          <span class="chart-title">Top Players</span>
+          <span class="chart-subtitle">by points</span>
+        </div>
+        <div class="chart-canvas-wrap">
+          <canvas id="leaderboardChart"></canvas>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ── Quick Actions ──────────────────────────────── -->
+    <div class="section-title">
+      <span class="material-icons-round" style="font-size:16px">bolt</span>
+      Quick Actions
+    </div>
+    <div class="quick-actions">
+      <a routerLink="/admin/tournaments" class="action-card">
+        <span class="material-icons-round action-icon">emoji_events</span>
+        <span class="action-label">Tournaments</span>
+      </a>
+      <a routerLink="/admin/games" class="action-card">
+        <span class="material-icons-round action-icon">sports_esports</span>
+        <span class="action-label">Games</span>
+      </a>
+      <a routerLink="/admin/players" class="action-card">
+        <span class="material-icons-round action-icon">group</span>
+        <span class="action-label">Players</span>
+      </a>
+      <a routerLink="/tournaments" class="action-card">
+        <span class="material-icons-round action-icon">visibility</span>
+        <span class="action-label">View Site</span>
+      </a>
+    </div>
+
+    <!-- ── Leaderboard Table ───────────────────────────── -->
+    <div class="section-title">
+      <span class="material-icons-round" style="font-size:16px">military_tech</span>
+      Global Leaderboard
+    </div>
+
+    <div class="leaderboard-card" *ngIf="leaderboard.length > 0">
+      <table class="table">
+        <thead>
+          <tr>
+            <th style="width:56px">#</th>
+            <th>Player</th>
+            <th>Wins</th>
+            <th>Points</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let p of leaderboard.slice(0, 10); let i = index"
+              [class.row-gold]="i === 0"
+              [class.row-silver]="i === 1"
+              [class.row-bronze]="i === 2">
+            <td>
+              <span class="position"
+                    [class.gold]="i === 0"
+                    [class.silver]="i === 1"
+                    [class.bronze]="i === 2">
+                <span class="material-icons-round" *ngIf="i < 3" style="font-size:20px">
+                  {{ i === 0 ? 'workspace_premium' : 'military_tech' }}
+                </span>
+                <span *ngIf="i >= 3">{{ p.position }}</span>
+              </span>
+            </td>
+            <td>
+              <div class="player-cell">
+                <div class="player-avatar-sm"
+                     [class.avatar-gold]="i === 0"
+                     [class.avatar-silver]="i === 1"
+                     [class.avatar-bronze]="i === 2">
+                  {{ p.nickname.charAt(0).toUpperCase() }}
+                </div>
+                <strong>{{ p.nickname }}</strong>
+              </div>
+            </td>
+            <td class="text-green fw-bold">{{ p.wins }}</td>
+            <td>
+              <span class="points-badge">{{ p.points }}</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="empty-state-sm" *ngIf="leaderboard.length === 0">
+      No leaderboard data yet.
+    </div>
+
+  </ng-container>
+</div>
